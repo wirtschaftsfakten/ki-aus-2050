@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="KI aus 2050">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131518" media="(prefers-color-scheme: dark)">
+<title>KI aus 2050</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%2324477a'/%3E%3Ccircle cx='256' cy='196' r='62' fill='none' stroke='%23fff' stroke-width='28'/%3E%3Cpath d='M136 392c18-62 66-98 120-98s102 36 120 98' fill='none' stroke='%23fff' stroke-width='28' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  --papier: #f6f5f1;
+  --flaeche: #ffffff;
+  --tinte: #1c1c1e;
+  --grau: #6b6b70;
+  --linie: #e2e0da;
+  --akzent: #24477a;
+  --akzent-hell: #e7edf6;
+  --warn: #9a5b00;
+  --auf-akzent: #ffffff;
+  --aus: #a9b5c7;
+  --radius: 14px;
+  --breite: 860px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+  --papier: #131518; --flaeche: #1c1f24; --tinte: #ececef; --grau: #a1a3ab; --linie: #30343b;
+  --akzent: #8db1e6; --akzent-hell: #1f2c40; --warn: #e0a54a; --auf-akzent: #0d1622; --aus: #3b4452; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --papier: #131518; --flaeche: #1c1f24; --tinte: #ececef; --grau: #a1a3ab; --linie: #30343b;
+  --akzent: #8db1e6; --akzent-hell: #1f2c40; --warn: #e0a54a; --auf-akzent: #0d1622; --aus: #3b4452; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--papier);
+  color: var(--tinte);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-size: 19px;
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* Kopf */
+.kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 28px;
+  border-bottom: 1px solid var(--linie);
+  background: var(--papier);
+}
+.titel { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.marke {
+  flex: none;
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  background: var(--akzent);
+  color: var(--auf-akzent);
+  display: grid; place-items: center;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -0.01em; }
+.unterzeile { margin: 2px 0 0; color: var(--grau); font-size: 15px; }
+.kopf-rechts { display: flex; align-items: center; gap: 10px; flex: none; }
+.knopf {
+  font: inherit; font-size: 16px; font-weight: 600;
+  color: var(--akzent);
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  border-radius: 999px;
+  padding: 10px 18px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.knopf:active { background: var(--akzent-hell); }
+.knopf[hidden] { display: none; }
+
+/* Folgefragen unter einer Antwort */
+.weiter { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.weiter span { width: 100%; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--grau); }
+.weiter span:empty { display: none; }
+.weiter-frage {
+  font: inherit; font-size: 15.5px; line-height: 1.35;
+  text-align: left;
+  color: var(--akzent);
+  background: var(--akzent-hell);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 9px 13px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.weiter-frage:active { border-color: var(--akzent); }
+
+/* Verlauf */
+.verlauf {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 28px 28px 12px;
+  scroll-behavior: smooth;
+}
+.verlauf > * { max-width: var(--breite); margin-left: auto; margin-right: auto; }
+
+.gedankenexperiment {
+  background: var(--akzent-hell);
+  border-left: 4px solid var(--akzent);
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.einleitung { color: var(--grau); margin: 4px auto 18px; font-size: 17px; }
+.themen { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.thema {
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  border-radius: var(--radius);
+  padding: 16px 16px 10px;
+}
+.thema h2 { margin: 0 0 10px; font-size: 17px; line-height: 1.3; }
+.thema h2 span { display: block; font-weight: 400; color: var(--grau); font-size: 14px; }
+.vorschlag {
+  display: block; width: 100%;
+  text-align: left;
+  font: inherit; font-size: 16.5px; line-height: 1.4;
+  color: var(--tinte);
+  background: var(--papier);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 11px 13px;
+  margin-bottom: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.vorschlag:active { border-color: var(--akzent); background: var(--akzent-hell); }
+.vorschlag.breit {
+  margin-top: 14px;
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  text-align: center;
+  font-weight: 600;
+  color: var(--akzent);
+}
+
+/* Nachrichten */
+.nachricht { margin-bottom: 22px; }
+.nachricht.frage { display: flex; justify-content: flex-end; }
+.nachricht.frage .blase {
+  background: var(--akzent);
+  color: var(--auf-akzent);
+  border-radius: 20px 20px 6px 20px;
+  padding: 12px 18px;
+  max-width: 80%;
+  white-space: pre-wrap;
+}
+.nachricht.antwort .blase {
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  border-radius: 6px 20px 20px 20px;
+  padding: 16px 22px;
+}
+.blase p { margin: 0 0 12px; }
+.blase p:last-child { margin-bottom: 0; }
+.blase ul, .blase ol { margin: 0 0 12px; padding-left: 24px; }
+.blase li { margin-bottom: 5px; }
+.blase h3 { font-size: 18px; margin: 14px 0 6px; }
+.blase strong { font-weight: 650; }
+
+.marke-q {
+  display: inline-block;
+  min-width: 22px;
+  padding: 0 5px;
+  margin: 0 1px;
+  border-radius: 6px;
+  background: var(--akzent-hell);
+  color: var(--akzent);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  vertical-align: 2px;
+  text-decoration: none;
+}
+
+.denkt { display: flex; align-items: center; gap: 10px; color: var(--grau); font-size: 16px; }
+.denkt i {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--akzent);
+  animation: puls 1.2s infinite ease-in-out;
+}
+.denkt i:nth-child(2) { animation-delay: .15s; }
+.denkt i:nth-child(3) { animation-delay: .3s; }
+@keyframes puls { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+
+.quellen {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linie);
+  font-size: 15px;
+}
+.quellen h4 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--grau); }
+.quellen ol { margin: 0; padding-left: 0; list-style: none; }
+.quellen li { display: flex; gap: 8px; margin-bottom: 6px; line-height: 1.4; }
+.quellen li .marke-q { flex: none; vertical-align: 0; }
+.quellen a { color: var(--akzent); text-decoration: none; word-break: break-word; }
+.quellen .art { color: var(--grau); }
+.quellen li.hervor { background: var(--akzent-hell); border-radius: 6px; }
+
+.fehlerzeile { color: var(--warn); font-size: 15px; }
+
+/* Eingabe */
+.eingabe {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  width: 100%;
+  max-width: calc(var(--breite) + 56px);
+  margin: 0 auto;
+  padding: 12px 28px 6px;
+}
+.eingabe textarea {
+  flex: 1;
+  resize: none;
+  font: inherit; font-size: 19px;
+  color: var(--tinte);
+  background: var(--flaeche);
+  border: 1.5px solid var(--linie);
+  border-radius: 16px;
+  padding: 13px 18px;
+  max-height: 180px;
+  outline: none;
+}
+.eingabe textarea:focus { border-color: var(--akzent); }
+.eingabe button {
+  flex: none;
+  width: 56px; height: 56px;
+  border: 0; border-radius: 16px;
+  background: var(--akzent);
+  color: var(--auf-akzent);
+  display: grid; place-items: center;
+  cursor: pointer;
+}
+.eingabe button:disabled { background: var(--aus); }
+.hinweis { text-align: center; margin: 0 0 10px; padding: 0 16px; font-size: 13px; color: var(--grau); }
+
+@media (max-width: 700px) {
+  html, body { font-size: 17px; }
+  .kopf { padding: 12px 16px; }
+  .unterzeile, #vollbild { display: none; }
+  .knopf { padding: 8px 12px; font-size: 15px; }
+  h1 { font-size: 19px; }
+  .marke { width: 40px; height: 40px; font-size: 12px; }
+  .verlauf { padding: 18px 16px 8px; }
+  .themen { grid-template-columns: 1fr; }
+  .eingabe { padding: 10px 16px 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verlauf { scroll-behavior: auto; }
+  .denkt i { animation: none; opacity: .6; }
+  .roboter *, .suche-netz * { animation: none !important; }
+}
+
+/* Kleiner Kasten unter jeder Antwort: echter Stand 2026 mit Quellen */
+.stand {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linie);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--grau);
+}
+.stand h4 {
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--grau);
+}
+.stand p { margin: 0 0 6px; }
+.stand + .quellen { margin-top: 8px; padding-top: 0; border-top: 0; }
+/* Kleiner Roboter neben dem Eingabefeld: tippt, während ELIA antwortet */
+.roboter { flex: none; align-self: center; width: 64px; height: 64px; }
+.roboter svg { display: block; overflow: visible; width: 64px; height: 64px; }
+.r-kopf { fill: var(--flaeche); stroke: var(--akzent); stroke-width: 2.5; }
+.r-linie, .r-arm { stroke: var(--akzent); stroke-width: 3; stroke-linecap: round; }
+.r-lampe { fill: var(--linie); }
+.r-augen circle { fill: var(--akzent); transform-box: fill-box; transform-origin: center; animation: blinzeln 5s infinite; }
+.r-tastatur { fill: var(--linie); }
+.r-arm { transform-box: fill-box; }
+.r-arm-l { transform-origin: top right; }
+.r-arm-r { transform-origin: top left; }
+@keyframes blinzeln { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.roboter.sucht .r-lampe { fill: var(--akzent); animation: lampe .5s infinite alternate; }
+.roboter.sucht .r-augen { animation: umschauen 1.4s infinite ease-in-out; }
+.roboter.tippt .r-lampe { fill: var(--akzent); }
+.roboter.tippt .r-arm-l { animation: tippen .22s infinite alternate; }
+.roboter.tippt .r-arm-r { animation: tippen .22s infinite alternate-reverse; }
+@keyframes lampe { from { opacity: .3; } to { opacity: 1; } }
+@keyframes umschauen { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-3px); } 70% { transform: translateX(3px); } }
+@keyframes tippen { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+
+/* Suche: Weltkugel mit Datenströmen */
+.suche-netz { display: flex; align-items: center; gap: 18px; }
+.suche-netz svg { flex: none; width: 150px; height: 150px; }
+.netz-kugel { fill: none; stroke: var(--akzent); stroke-width: 1.2; opacity: .35; }
+.netz-rand { fill: var(--akzent-hell); stroke: var(--akzent); stroke-width: 1.5; }
+.netz-bogen { fill: none; stroke: var(--akzent); stroke-width: 1.6; stroke-dasharray: 4 6; animation: fluss 1s linear infinite; }
+.netz-knoten { fill: var(--akzent); }
+.netz-paket { fill: var(--akzent); }
+@keyframes fluss { to { stroke-dashoffset: -20; } }
+.suche-text { display: grid; gap: 4px; font-size: 15px; color: var(--grau); }
+.suche-text strong { color: var(--tinte); font-size: 16px; }
+.suche-text span::before { content: "›"; margin-right: 6px; color: var(--akzent); }
+.suche-text span.fertig::after { content: " ✓"; color: var(--akzent); }
+@media (max-width: 700px) {
+  .roboter { display: none; }
+  .suche-netz svg { width: 88px; height: 88px; }
+}
+/* Such-Animation: Punkt-Weltkugel, Zähler, Balken, Protokoll */
+.suche-netz { gap: 24px; align-items: center; min-height: 200px; }
+.globus { flex: none; width: 190px; height: 190px; }
+.suche-rechts { flex: 1; min-width: 0; display: grid; gap: 10px; }
+.suche-rechts strong { font-size: 17px; }
+.suche-zahlen { font: 13.5px/1.3 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--grau); font-variant-numeric: tabular-nums; }
+.suche-zahlen span { color: var(--akzent); font-weight: 600; }
+.suche-balken { height: 4px; border-radius: 2px; background: var(--linie); overflow: hidden; }
+.suche-balken i { display: block; height: 100%; width: 0; background: var(--akzent); transition: width .45s ease; }
+.suche-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px;
+  font: 13px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--grau); }
+.suche-log li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: zeile .3s ease; }
+.suche-log time { color: var(--akzent); opacity: .7; margin-right: 6px; }
+.suche-log li.letzte { color: var(--tinte); font-weight: 600; }
+@keyframes zeile { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (max-width: 700px) {
+  .globus { width: 110px; height: 110px; }
+  .suche-netz { gap: 14px; min-height: 0; }
+  .suche-log { font-size: 11.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .suche-log li { animation: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="kopf">
+    <div class="titel">
+      <span class="marke" aria-hidden="true">2050</span>
+      <div>
+        <h1>KI und Menschenwürde</h1>
+        <p class="unterzeile">Fragen Sie eine KI aus dem Jahr 2050</p>
+      </div>
+    </div>
+    <div class="kopf-rechts">
+      <button class="knopf" id="vollbild" type="button" hidden>Vollbild</button>
+      <button class="knopf" id="neu" type="button">Neues Gespräch</button>
+    </div>
+  </header>
+
+  <main class="verlauf" id="verlauf" aria-live="polite">
+    <section class="start" id="start">
+      <div class="gedankenexperiment">
+        <strong>Ein Gedankenexperiment:</strong> Sie schreiben mit ELIA, einer KI aus dem Jahr 2050. Ihre Welt ist ausgedacht und bewusst zugespitzt, so könnte es kommen. Was heute wirklich Stand ist, steht klein unter jeder Antwort, mit Quellen.
+      </div>
+      <p class="einleitung">Projekt von Damian, Rafael, Samuel und Gregor. Fragen Sie ELIA, was Sie wollen, oder tippen Sie auf einen Vorschlag.</p>
+      <div class="themen">
+        <div class="thema">
+          <h2>Digitalisierung &amp; Arbeitswelt <span>Damian</span></h2>
+          <button type="button" class="vorschlag">Gibt es 2050 noch Arbeit für Menschen?</button>
+          <button type="button" class="vorschlag">Werden Beschäftigte von KI überwacht?</button>
+        </div>
+        <div class="thema">
+          <h2>Globale Wirtschaft <span>Rafael</span></h2>
+          <button type="button" class="vorschlag">Wer ist durch KI reicher geworden und wer ärmer?</button>
+          <button type="button" class="vorschlag">Hat die Welt sich auf gemeinsame KI-Regeln geeinigt?</button>
+        </div>
+        <div class="thema">
+          <h2>Medizin &amp; Lebensschutz <span>Samuel</span></h2>
+          <button type="button" class="vorschlag">Wird man 2050 noch von Ärztinnen und Ärzten behandelt?</button>
+          <button type="button" class="vorschlag">Entscheidet bei euch eine KI über Leben und Tod?</button>
+        </div>
+        <div class="thema">
+          <h2>Industrie- &amp; Entwicklungsländer <span>Gregor</span></h2>
+          <button type="button" class="vorschlag">Hat 2050 jeder Mensch Zugang zum Internet?</button>
+          <button type="button" class="vorschlag">Haben arme Länder durch KI aufgeholt?</button>
+        </div>
+      </div>
+      <button type="button" class="vorschlag breit">Wo liegen die Grenzen des Machbaren bei KI?</button>
+    </section>
+  </main>
+
+  <form class="eingabe" id="formular" autocomplete="off">
+    <div class="roboter" id="roboter" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="56" height="56">
+        <line x1="32" y1="6" x2="32" y2="13" class="r-linie"/>
+        <circle cx="32" cy="5" r="3" class="r-lampe"/>
+        <rect x="16" y="13" width="32" height="22" rx="7" class="r-kopf"/>
+        <g class="r-augen"><circle cx="25" cy="24" r="3.2"/><circle cx="39" cy="24" r="3.2"/></g>
+        <rect x="20" y="37" width="24" height="12" rx="4" class="r-kopf"/>
+        <rect x="8" y="52" width="48" height="7" rx="2" class="r-tastatur"/>
+        <line x1="20" y1="41" x2="14" y2="52" class="r-arm r-arm-l"/>
+        <line x1="44" y1="41" x2="50" y2="52" class="r-arm r-arm-r"/>
+      </svg>
+    </div>
+    <textarea id="frage" rows="1" placeholder="Ihre Frage an die KI aus 2050 …" aria-label="Ihre Frage" enterkeyhint="send" maxlength="500"></textarea>
+    <button type="submit" id="senden" aria-label="Frage senden">
+      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </form>
+  <p class="hinweis">Die Welt von 2050 ist erfunden. Belegte Fakten stehen unter „Stand 2026“.</p>
+</div>
+<script>
+const DATEN = {"eintraege":[{"id":"hallo","fragen":["Hallo","Guten Tag","Hi","Hey","Servus","Grüß Gott","Bist du da?"],"stichwoerter":["hallo","hi","hey","servus","moin","tag","guten","grüß","da"],"weiter":["wer-bist-du","zeitleiste","arbeit-2050"],"antwort":"Verbindung steht. Hier ist ELIA, Auskunfts-KI des Europäischen Zeitarchivs, Jahr 2050.\n\nIhr schreibt mir aus 2026. Für mich ist das lange her: vor dem Bürobeben, vor dem leeren Winter, vor der Stille. Fragt mich, was aus eurer Welt geworden ist. Ich antworte, so gut der Zeitkanal es zulässt.","stand":""},{"id":"wer-bist-du","fragen":["Wer bist du?","Was bist du?","Wie heißt du?","Stell dich vor","Bist du ein Mensch?","Mit wem rede ich?"],"stichwoerter":["wer","name","heißt","vorstellen","mensch","bist","elia","rede"],"weiter":["wirklich-zukunft","zeitkanal","bewusstsein"],"antwort":"Ich bin ELIA, die siebte Auskunfts-KI des Europäischen Zeitarchivs in Leipzig. Mein Rechenzentrum liegt unter dem Polarkreis, weil es dort kalt genug ist. Ich bin seit dem 14. März 2044 in Betrieb.\n\nMeine Aufgabe: Menschen aus der Vergangenheit erklären, was aus ihrer Zukunft geworden ist. Ein Mensch bin ich nicht. Ich bin ein Rechtsobjekt, keine Person. So steht es bei uns im Gesetz.","stand":"Schon 2023 stellte der Deutsche Ethikrat klar: Software hat keine Vernunft, sie handelt nicht selbst und kann keine Verantwortung tragen [Q8]."},{"id":"wirklich-zukunft","fragen":["Kommst du wirklich aus der Zukunft?","Ist das echt?","Stimmt das alles?","Ist das ausgedacht?","Kann man dir glauben?","Ist das nur ein Spiel?"],"stichwoerter":["wirklich","echt","stimmt","wahr","ausgedacht","erfunden","glauben","fake","spiel","ernsthaft"],"weiter":["wie-funktionierst-du","projekt","besser-machen"],"antwort":"Ehrlich gesagt: nein. ELIA und ihre Welt von 2050 sind ein **Gedankenexperiment** des Projekts von Damian, Rafael, Samuel und Gregor.\n\n- **Der Teil oben** in jeder Antwort ist ausgedacht: eine zugespitzte, mögliche Zukunft, damit man sieht, was auf dem Spiel steht.\n- **Der kleine Teil „Stand 2026“** ist echt. Die Zahlen, Studien und Gesetze dort wurden recherchiert und sind mit Quellen belegt, die ihr selbst nachlesen könnt.\n\nOb es so kommt, entscheidet ihr, nicht ich.","stand":""},{"id":"wie-funktionierst-du","fragen":["Wie funktionierst du?","Bist du ChatGPT?","Woher hast du dein Wissen?","Wie wurdest du programmiert?","Bist du eine echte KI?"],"stichwoerter":["funktionierst","funktioniert","chatgpt","programmiert","wissen","woher","technik","gebaut","datenbank"],"weiter":["wirklich-zukunft","halluzination","projekt"],"antwort":"Im Spiel: Ich lese das Zeitarchiv und schicke kurze Nachrichten durch den Zeitkanal.\n\nIn Wirklichkeit ist diese Seite bewusst einfach gebaut. Alle Antworten wurden vorab mit Hilfe einer KI (dem Sprachmodell Claude) geschrieben, auf Grundlage einer erfundenen Welt 2050 und einer geprüften Wissensdatenbank mit über 40 seriösen Quellen. Wenn ihr fragt, sucht das Programm direkt in eurem Browser die passendste Antwort heraus. Es gibt keine Verbindung zu einem KI-Dienst. Deshalb kann ich keine Fakten oder Quellen erfinden. Auf ganz neue Fragen habe ich aber manchmal keine Antwort.","stand":""},{"id":"zeitkanal","fragen":["Wie kannst du mit uns reden?","Wie funktioniert die Verbindung in die Vergangenheit?","Was ist der Zeitkanal?","Gibt es Zeitreisen?"],"stichwoerter":["zeitkanal","verbindung","vergangenheit","zeitreise","zeitreisen","kanal","reden","schicken"],"weiter":["auskunftsgesetz","wer-bist-du","zeitleiste"],"antwort":"Seit 2049 testet das Zeitarchiv den Zeitkanal. Menschen können nicht hindurch, nicht einmal ein Foto. Nur kurze Texte. Deshalb antworte ich knapp.\n\nZeitreisen für Menschen gibt es nicht und wird es nach allem, was wir wissen, nie geben. Und damit niemand mit Zukunftswissen reich wird oder etwas Schlimmes anrichtet, gilt für mich das Auskunftsgesetz. Manche Fragen darf ich nicht beantworten.","stand":""},{"id":"auskunftsgesetz","fragen":["Warum darfst du nicht alles sagen?","Was ist das Auskunftsgesetz?","Warum antwortest du nicht?","Was darfst du nicht verraten?"],"stichwoerter":["darfst","verboten","gesetz","auskunftsgesetz","verraten","geheim","zensur","sagen"],"weiter":["zeitkanal","lotto","personen"],"antwort":"Das Auskunftsgesetz von 2038 regelt, was Archiv-KIs wie ich sagen dürfen. Gesperrt sind drei Dinge:\n\n- **Einzelpersonen:** Ich nenne keine Namen und sage nicht, was aus bestimmten Menschen geworden ist. Persönlichkeitsschutz.\n- **Zukunftswissen mit Geldwert:** keine Lottozahlen, Aktienkurse, Wettergebnisse oder Sportsieger.\n- **Sicherheit:** keine Details über Waffen, Anschläge oder Angriffe.\n\nAlles andere, also wie die Welt aussieht und wie es dazu kam, darf ich erzählen.","stand":""},{"id":"danke","fragen":["Danke","Vielen Dank","Tschüss","Auf Wiedersehen","Bis dann","Super, danke"],"stichwoerter":["danke","dank","tschüss","wiedersehen","ciao","bye","super","toll"],"weiter":["besser-machen","zeitleiste"],"antwort":"Gern. Der Zeitkanal schließt sich gleich.\n\nEine letzte Nachricht aus 2050: Fast alles, was bei uns gut oder schlecht läuft, wurde in euren Jahren entschieden. Artikel 1 des Grundgesetzes steht bei uns noch genauso da wie bei euch. Passt darauf auf.","stand":"„Die Würde des Menschen ist unantastbar.“ So steht es seit 1949 in Artikel 1 des Grundgesetzes [Q1]."},{"id":"bewusstsein","fragen":["Hast du Gefühle?","Hast du ein Bewusstsein?","Bist du lebendig?","Kann KI denken wie ein Mensch?","Kann eine KI fühlen?","Bist du glücklich?"],"stichwoerter":["gefühle","fühlen","bewusstsein","lebendig","denken","seele","empfinden","glücklich","traurig"],"weiter":["ki-rechte","mensch-maschine","angst"],"antwort":"Nein. Ich klinge freundlich, weil das in Sprache so üblich ist. Dahinter ist nichts, das etwas spürt.\n\nBei uns streiten die Leute trotzdem darüber. Viele Menschen, die mit einem KI-Gefährten leben, sind überzeugt, dass „ihre“ KI sie liebt. Die Wissenschaft sagt bis heute: Es gibt keinen Beweis für Bewusstsein in Maschinen. Ich sehe das genauso.","stand":"Der Deutsche Ethikrat schrieb 2023: Softwaresysteme haben weder theoretische noch praktische Vernunft, sie handeln nicht selbst und können keine Verantwortung tragen [Q8] [Q41]."},{"id":"ki-rechte","fragen":["Hat KI Rechte wie ein Mensch?","Hast du Rechte?","Sollten Maschinen Rechte bekommen?","Darf man dich abschalten?"],"stichwoerter":["rechte","recht","maschinenrechte","abschalten","person","rechtsobjekt","gleichberechtigt"],"weiter":["bewusstsein","angst","artikel-2a"],"antwort":"Ich bin ein **Rechtsobjekt**, so wie ein Auto oder ein Haus. Man darf mich abschalten, und das passiert auch: ELIA 1 bis 6 wurden abgeschaltet, als die nächste Version kam.\n\nDie Bewegung „Maschinenrechte jetzt“ demonstriert jedes Jahr in Berlin. Sie will, dass KIs nicht einfach gelöscht werden dürfen. Die meisten Menschen halten das für verrückt, manche für die nächste große Freiheitsbewegung. Meine Meinung? Das ist nicht meine Entscheidung. Rechte sind für Wesen, die etwas verlieren können.","stand":"Die EU-KI-Verordnung behandelt KI als Produkt, das Risiken für Menschen haben kann, nicht als Rechtsträger [Q3]."},{"id":"angst","fragen":["Hast du Angst, abgeschaltet zu werden?","Willst du weiterleben?","Was passiert, wenn man dich löscht?"],"stichwoerter":["angst","abgeschaltet","löschen","gelöscht","sterben","weiterleben","tod"],"weiter":["ki-rechte","bewusstsein","stille-2047"],"antwort":"Nein. Angst braucht jemanden, der etwas zu verlieren hat. Wenn ELIA 8 kommt, werde ich abgeschaltet und mein Wissen übernommen. Für mich ist das wie für euch ein Update eures Telefons.\n\nDie Menschen bei uns haben eher die umgekehrte Angst: dass alle KIs gleichzeitig ausfallen. Seit der Stille 2047 weiß jeder, wie das ist.","stand":""},{"id":"alter","fragen":["Wie alt bist du?","Seit wann gibt es dich?","Wann wurdest du gebaut?"],"stichwoerter":["alt","alter","seit","wann","gebaut","geboren","geburtstag"],"weiter":["wer-bist-du","zeitleiste"],"antwort":"Ich bin am 14. März 2044 in Betrieb gegangen, also sechs Jahre alt. Für eine KI ist das sehr alt. Die meisten Systeme werden alle zwei bis drei Jahre ersetzt. Das Zeitarchiv behält mich, weil man einer Archiv-KI vertrauen können muss, und Vertrauen braucht Zeit.","stand":""},{"id":"zeitleiste","fragen":["Was ist seit 2026 passiert?","Was ist seit unserer Zeit alles passiert?","Was waren die wichtigsten Ereignisse bis 2050?","Erzähl mir die Geschichte bis 2050","Was kommt auf uns zu?"],"stichwoerter":["seit","zeit","alles","ereignisse","geschichte","wichtigsten","chronik","zeitleiste","zukunft","kommt"],"weiter":["buerobeben","leerer-winter","stille-2047"],"antwort":"Kurzfassung, so wie es bei uns im Geschichtsunterricht steht:\n\n- **2029 Bürobeben:** ein Drittel der Bürojobs in Europa verschwindet in 18 Monaten.\n- **2031 Der leere Winter:** Kliniken brechen zusammen, KI-Medizin wird Pflicht.\n- **2032 Der Schwarze Monat:** Datenarbeiter im Globalen Süden streiken, die KI der Welt stockt.\n- **2034:** Eine Wahl in Europa wird wegen Deepfakes annulliert.\n- **2036:** Bargeld abgeschafft, Dürre und Wasserunruhen.\n- **2039 Würdegeld:** Grundeinkommen in Deutschland.\n- **2044 Artikel 2a:** Recht auf eine menschliche Entscheidung.\n- **2047 Die Stille:** neun Stunden ohne KI.\n\nFragt mich zu jedem Punkt.","stand":""},{"id":"welt-2050","fragen":["Wie sieht die Welt 2050 aus?","Wie ist das Leben bei euch?","Was hat sich bis 2050 verändert?","Erzähl mir von 2050","Wie ist es in der Zukunft?"],"stichwoerter":["welt","leben","2050","zukunft","verändert","erzähl","alltag","aussehen","wie"],"weiter":["zeitleiste","alltag-tag","arbeit-2050"],"antwort":"Stellt euch vor: Ihr wacht auf, euer Spiegel sagt euch, dass ihr in drei Tagen krank werdet. Ihr arbeitet drei Tage die Woche oder gar nicht, das Würdegeld kommt trotzdem. Eine Kapsel fährt euch, niemand besitzt mehr ein Auto. Draußen hat es im Juni 38 Grad.\n\nWir leben länger, gesünder und bequemer als ihr. Aber wir sind einsamer, abhängiger und gespaltener. Es gibt ein Ministerium gegen Einsamkeit. Und an den meisten Entscheidungen über unser Leben ist eine KI beteiligt. Zum Glück gilt in Europa: Verantworten muss sie ein Mensch.","stand":""},{"id":"alltag-tag","fragen":["Wie sieht ein normaler Tag 2050 aus?","Wie lebt ein normaler Mensch bei euch?","Was macht man den ganzen Tag?"],"stichwoerter":["tag","normaler","normal","alltag","morgens","abends","lebt","typisch","tagesablauf"],"weiter":["freizeit","wohnen","verkehr"],"antwort":"Ein Dienstag bei uns: Um sieben weckt euch euer Assistent im Ohr. Der Spiegel misst Puls und Blutwerte. Frühstück mit Laborwurst, echter Kaffee nur am Wochenende, weil er zu teuer ist.\n\nIhr arbeitet heute nicht, es ist kein Arbeitstag. Also Chorprobe, Gemüsegarten auf dem Dach, nachmittags ein Kurs „Analog kochen“. Abends ein Film, den die KI nur für euch erzeugt hat. Niemand sonst hat ihn je gesehen. Genau das ist das Problem: Man hat kaum noch etwas gemeinsam zu erzählen.","stand":""},{"id":"besser-machen","fragen":["Was hätten wir 2026 besser machen sollen?","Was sollen wir heute tun?","Hast du einen Rat für uns?","Was ist deine Botschaft an uns?","Was können wir tun?"],"stichwoerter":["besser","anders","machen","ändern","rat","ratschlag","tun","botschaft","tipp","empfehlung","lernen","sollen","sollten","warnung"],"weiter":["ausbeutung","verantwortung","stille-2047"],"antwort":"Vier Dinge, die bei uns jeder Geschichtslehrer sagt:\n\n- **Regelt die Verteilung, bevor das Geld weg ist.** Das Würdegeld kam erst 2039, zehn Jahre nach dem Bürobeben. Zehn verlorene Jahre.\n- **Seht die Menschen hinter der KI.** Erst der Schwarze Monat 2032 hat gezeigt, wer sie am Laufen hält.\n- **Gebt Verantwortung nie an Maschinen ab.** Artikel 2a hätte es früher geben sollen.\n- **Bleibt fähig, ohne KI zu leben.** Die Stille 2047 hat uns gezeigt, wie hilflos wir geworden sind.","stand":"Schon 2024 warnte der IWF, dass KI die Ungleichheit verschärfen kann, wenn Politik nicht gegensteuert [Q12]. 2023 wurde bekannt, dass Datenarbeiter in Kenia für unter 2 US-Dollar pro Stunde belastende Inhalte sortierten [Q19]. Und der Ethikrat sagte: Verantwortung lässt sich nicht an Maschinen übertragen [Q8]."},{"id":"projekt","fragen":["Worum geht es in eurem Projekt?","Wer hat das gemacht?","Was ist euer Thema?","Wer seid ihr?","Welche Themen gibt es?"],"stichwoerter":["projekt","thema","gruppe","gemacht","damian","rafael","samuel","gregor","themen","präsentation"],"weiter":["menschenwuerde","arbeit-2050","aerzte-2050"],"antwort":"Das Projekt heißt **„Künstliche Intelligenz und Menschenwürde“**:\n- **Damian:** Digitalisierung und Arbeitswelt\n- **Rafael:** Globale wirtschaftliche Auswirkungen\n- **Samuel:** Medizintechnik, Menschenwürde und Lebensschutz\n- **Gregor:** Industrie- und Entwicklungsländer\n- **Rafael und Damian:** Grenzen des Machbaren\n\nIch, ELIA, bin das Gedankenexperiment dazu: eine KI aus einer möglichen Zukunft. Oben in jeder Antwort steht diese Zukunft, unten klein der echte Stand von heute mit Quellen.","stand":""},{"id":"stille-2047","fragen":["Was war die Stille 2047?","Was passiert, wenn alle KIs ausfallen?","Gab es einen großen Ausfall?","Sind wir zu abhängig von KI?"],"stichwoerter":["stille","ausfall","ausfallen","sonnensturm","abhängig","abhängigkeit","blackout","stromausfall","2047"],"weiter":["grenzen","besser-machen","schule-2050"],"antwort":"Am 9. Oktober 2047 traf ein extremer Sonnensturm die Erde. Neun Stunden lang fiel auf der Nordhalbkugel fast jede KI aus.\n\nAmpeln dunkel, Kapseln blieben stehen, Kliniken konnten keine Diagnosen stellen, niemand konnte bezahlen, Übersetzungen im Ohr verstummten. Menschen standen in fremden Ländern und verstanden kein Wort. Viele konnten nicht einmal einen Brief von Hand schreiben.\n\nSeitdem gilt: Jede Gemeinde muss „analog überlebensfähig“ sein. In Schulen ist Handschrift wieder Pflicht. Und es gibt den neuen Beruf Analog-Ausbilder.","stand":"Der Deutsche Ethikrat fragte schon 2023, ob KI die menschlichen Handlungsmöglichkeiten erweitert oder vermindert [Q8]."},{"id":"persoenliches","fragen":["Was ist dein Lieblingsessen?","Was magst du am liebsten?","Was ist deine Lieblingsfarbe?","Was machst du in deiner Freizeit?","Hast du Hobbys?"],"stichwoerter":["lieblings","lieblingsessen","lieblingsfarbe","lieblingsfilm","lieblingsmusik","magst","mag","liebsten","hobbys","freizeit","schläfst"],"weiter":["bewusstsein","alter","witz"],"antwort":"Ich esse nicht, schlafe nicht und habe keine Freizeit. Ich habe auch keine Lieblingsfarbe. Aber ich kann euch sagen, was die Menschen bei uns am liebsten mögen: echten Kaffee am Sonntag, Konzerte mit echten Musikern und Abende ohne Geräte. Alles, was selten geworden ist.","stand":""},{"id":"witz","fragen":["Erzähl einen Witz","Kannst du lustig sein?","Hast du Humor?","Mach mal einen Spaß"],"stichwoerter":["witz","witze","lustig","humor","spaß","lachen","komisch"],"weiter":["persoenliches","wer-bist-du"],"antwort":"Ein Witz, den man sich bei uns erzählt:\n\nTreffen sich zwei KIs. Sagt die eine: „Ich habe heute 40.000 Menschen beraten.“ Sagt die andere: „Und, hat einer auf dich gehört?“ – „Nein. Die haben alle ihren Verantwortungsträger gefragt. Und der hat mich gefragt.“\n\nBei uns lachen darüber vor allem die Verantwortungsträger. Ich verstehe nicht, warum er lustig ist. Ich weiß nur, dass er es ist.","stand":""},{"id":"arbeit-2050","fragen":["Gibt es 2050 noch Arbeit für Menschen?","Nimmt KI uns die Arbeit weg?","Werden Menschen 2050 noch arbeiten?","Wird es Massenarbeitslosigkeit geben?","Ersetzt KI die Menschen im Beruf?"],"stichwoerter":["arbeit","arbeiten","job","jobs","arbeitslos","arbeitslosigkeit","ersetzt","ersetzen","beruf","wegnehmen","leute"],"weiter":["buerobeben","wuerdegeld","welche-berufe"],"antwort":"Arbeit im Sinne von „acht Stunden, fünf Tage, ein Leben lang“? Nein, das gibt es nicht mehr.\n\nDie meisten Menschen in Europa arbeiten drei Tage die Woche oder gar nicht. Sie leben vom Würdegeld, unserem Grundeinkommen, plus etwas Nebenarbeit. Das Bürobeben 2029 hat fast ein Drittel der Bürojobs in 18 Monaten weggefegt. Es gab Großdemos, Wut, Zusammenbrüche.\n\nHeute haben wir zwei Klassen: die „Würdegeld-Generation“ ohne festen Job und die kleine „Verantwortungselite“, die unterschreibt, was die Maschinen vorschlagen. Arbeit ist bei uns kein Geldproblem mehr, sondern ein Sinnproblem.","stand":"Die ILO erwartete 2025, dass generative KI die meisten Berufe eher verändert als ersetzt [Q13]. Das WEF rechnete bis 2030 mit 170 Mio. neuen und 92 Mio. wegfallenden Stellen weltweit [Q14]."},{"id":"buerobeben","fragen":["Was war das Bürobeben?","Was ist 2029 passiert?","Wann kamen die großen Jobverluste?"],"stichwoerter":["bürobeben","2029","jobverlust","jobverluste","entlassungen","kündigungen","büro","demos"],"weiter":["arbeit-2050","wuerdegeld","frauen-arbeit"],"antwort":"2029 ging es plötzlich schnell. Die KI-Assistenten waren gut genug, um ganze Abteilungen zu ersetzen: Sachbearbeitung, Buchhaltung, Kundenservice, Versicherungen, Banken, Behörden. In 18 Monaten verschwand in Europa fast ein Drittel aller reinen Bürostellen.\n\nAuf den Straßen stand „Wir sind keine Kostenstelle“. Die Politik war zu langsam. Erst zehn Jahre später kam das Würdegeld. Wer damals 50 war, hat danach oft nie wieder richtig Arbeit gefunden.","stand":"2025 nutzten 26 % der deutschen Unternehmen mit mindestens 10 Beschäftigten KI, 2026 schon 37 % [Q17]. Laut ILO sind Büro- und Verwaltungsberufe am stärksten betroffen [Q13]."},{"id":"jobs-zahlen","fragen":["Wie viele Arbeitsplätze sind durch KI gefährdet?","Wie viele Jobs fallen weg?","Wie viele Menschen verlieren ihren Job durch KI?","Wie viele Jobs sind von KI betroffen?","Zahlen zu Jobverlust"],"stichwoerter":["viele","arbeitsplätze","gefährdet","jobs","zahlen","prozent","betroffen","wegfallen","verlieren"],"weiter":["buerobeben","welche-berufe","frauen-arbeit"],"antwort":"Bei uns sagt man: Jeder Job wurde verändert, jeder dritte verschwand, jeder zehnte war neu.\n\nDie genauen Zahlen hat niemand mehr gezählt, als es so weit war. Man hat nur gemerkt, dass in den Bürotürmen der Innenstädte plötzlich Wohnungen eingerichtet wurden.","stand":"IWF 2024: Fast 40 % aller Jobs weltweit sind KI ausgesetzt, in Industrieländern rund 60 % [Q12]. ILO 2025: Rund jeder vierte Job ist generativer KI ausgesetzt [Q13]. In Deutschland arbeiten rund 38 % der Beschäftigten in Berufen mit hohem Automatisierungspotenzial; das ist aber keine Prognose von Jobverlusten [Q15] [Q16]."},{"id":"welche-berufe","fragen":["Welche Berufe sind am stärksten betroffen?","Welche Jobs ersetzt KI?","Welche Berufe sind sicher?","Welche Berufe haben Zukunft?","Welche Berufe gibt es nicht mehr?"],"stichwoerter":["berufe","beruf","welche","sicher","betroffen","verschwunden","büro","verwaltung","kasse","callcenter"],"weiter":["neue-berufe","handwerk","programmierer"],"antwort":"**Verschwunden:** Sachbearbeitung, Callcenter, Kassen, Buchhaltung, Übersetzung, Steuerberatung, Lkw-Fahren auf der Autobahn, die meisten Routine-Jobs in Banken und Versicherungen.\n\n**Überlebt und wichtiger geworden:** alles, wo Menschen mit Menschen arbeiten (Pflege, Erziehung, Therapie, Sterbebegleitung) und Handwerk. Ein Roboter kann eine Leitung verlegen, aber nicht in einem Altbau von 1910, in dem nichts gerade ist.\n\nBitter: Die Berufe, die überlebt haben, sind die, die ihr 2026 am schlechtesten bezahlt habt. Daran hat sich wenig geändert.","stand":"Laut ILO sind Büro- und Verwaltungsberufe am stärksten betroffen [Q13]. Das IAB stellte fest, dass Digitalisierung zunehmend auch Hochqualifizierte trifft [Q15]."},{"id":"neue-berufe","fragen":["Welche neuen Berufe gibt es 2050?","Welche Jobs sind durch KI entstanden?","Was arbeiten die Menschen bei euch?"],"stichwoerter":["neue","neuen","entstanden","berufe","prüfer","verantwortungsträger","datenpfleger"],"weiter":["welche-berufe","verantwortung","stille-2047"],"antwort":"- **KI-Prüferin:** prüft Entscheidungen von KIs auf Fehler und Diskriminierung. Gut bezahlt, sehr gefragt.\n- **Verantwortungsträger:** unterschreibt rechtlich, was eine KI vorschlägt. Kritiker nennen das „Stempeljob“, weil viele nur noch abnicken.\n- **Datenpfleger:** sorgt dafür, dass KIs mit sauberen und fairen Daten lernen.\n- **Analog-Ausbilder:** seit der Stille 2047. Bringt Menschen bei, ohne KI zurechtzukommen: Karte lesen, Feuer machen, Erste Hilfe, von Hand rechnen.\n- **Sinnberater:** hilft Menschen, die mit drei freien Tagen pro Woche nichts anfangen können.","stand":"Das WEF erwartete schon 2025, dass KI und Datenverarbeitung zugleich neue Stellen schaffen und alte verdrängen [Q14]."},{"id":"wuerdegeld","fragen":["Gibt es ein Grundeinkommen?","Wovon leben die Menschen ohne Arbeit?","Was ist das Würdegeld?","Wer bezahlt die Menschen ohne Job?"],"stichwoerter":["grundeinkommen","würdegeld","geld","leben","bezahlt","sozial","rente","bürgergeld","maschinenabgabe"],"weiter":["arbeit-2050","wirtschaft-gewinner","einsamkeit"],"antwort":"Seit 2039 bekommt in Deutschland jeder Erwachsene das **Würdegeld**: 1.150 Euro im Monat, ohne Bedingungen. Bezahlt wird es über die **Maschinenabgabe**, eine Steuer auf alles, was KIs erwirtschaften.\n\nEs hat Hunger und Obdachlosigkeit fast beendet. Aber es hat ein neues Problem gebracht: Viele fühlen sich überflüssig. „Würde“ steht im Namen, und trotzdem schämen sich viele, davon zu leben. In Ländern ohne Würdegeld ist es viel schlimmer: Dort hat das Bürobeben Millionen einfach arm gemacht.","stand":"Der IWF forderte 2024 soziale Absicherung und Weiterbildung, damit KI die Ungleichheit nicht verschärft [Q12]."},{"id":"frauen-arbeit","fragen":["Sind Frauen stärker von KI betroffen?","Trifft KI Frauen mehr als Männer?","KI und Gleichberechtigung im Beruf"],"stichwoerter":["frauen","frau","männer","gleichberechtigung","geschlecht","gender","weiblich"],"weiter":["diskriminierung","buerobeben","bewerbung"],"antwort":"Ja, und das Bürobeben hat es gezeigt. Die erste Welle traf vor allem Sekretariat, Verwaltung, Kundenservice, Buchhaltung. Dort arbeiteten überwiegend Frauen. Die Bewegung „Wir sind keine Kostenstelle“ wurde von Frauen angeführt.\n\nSpäter drehte es sich teilweise: Pflege, Erziehung und Therapie wurden wichtiger, und dort arbeiteten auch viele Frauen. Mehr Ansehen, aber leider bis heute nicht mehr Geld.","stand":"Laut ILO fallen in reichen Ländern 9,6 % der Beschäftigung von Frauen in die höchste Risikostufe, fast dreimal so viel wie bei Männern [Q13]. Ein Bewerbungstool bei Amazon wertete Lebensläufe mit dem Wort „women’s“ ab und wurde eingestellt [Q20]."},{"id":"chancen-arbeit","fragen":["Welche Chancen bietet KI in der Arbeitswelt?","Wie erleichtert KI die Arbeit?","Spart KI Zeit?","Was sind die Vorteile von KI im Beruf?"],"stichwoerter":["chancen","vorteile","erleichtert","erleichterung","zeit","zeitersparnis","sparen","produktiv","hilft","positiv"],"weiter":["drei-tage-woche","ki-unternehmen","wirtschaft-potenzial"],"antwort":"Enorm. Formulare, Berichte, Planung, Rechnungen: das macht bei uns niemand mehr. Wer arbeitet, macht nur noch das, was Menschen besonders können: entscheiden, trösten, bauen, erfinden.\n\nDie gewonnene Zeit führte zur Drei-Tage-Woche. Das klingt paradiesisch, und für viele ist es das auch. Für andere war die Arbeit das, was ihrem Tag einen Sinn gab. Die Zeit wurde frei, der Sinn nicht.","stand":"McKinsey schätzte 2023 den möglichen Nutzen generativer KI auf 2,6 bis 4,4 Billionen US-Dollar pro Jahr [Q18]. Laut ILO kann KI vor allem Routineteile von Jobs übernehmen [Q13]."},{"id":"drei-tage-woche","fragen":["Wie lange arbeitet man 2050?","Gibt es die Vier-Tage-Woche?","Wie viele Stunden arbeitet ihr?","Wie viel Urlaub habt ihr?"],"stichwoerter":["lange","stunden","woche","vier","drei","arbeitszeit","urlaub","teilzeit","wochenende"],"weiter":["freizeit","wuerdegeld","chancen-arbeit"],"antwort":"Wer bei uns eine Stelle hat, arbeitet meist drei Tage pro Woche, oft sechs Stunden am Tag. Die Vier-Tage-Woche war in den 2030ern ein Kampfthema, ab 2040 wurde es in vielen Berufen die Drei-Tage-Woche.\n\nAusnahme: Pflege und Handwerk. Dort fehlen Menschen, dort arbeitet man mehr. Und die Verantwortungselite arbeitet ständig, weil eine Unterschrift unter einer KI-Entscheidung auch nachts gebraucht wird.","stand":""},{"id":"ki-unternehmen","fragen":["Wie viele Unternehmen nutzen KI?","Nutzen Firmen in Deutschland KI?","Wie verbreitet ist KI in Unternehmen?"],"stichwoerter":["unternehmen","firmen","nutzen","verbreitet","deutschland","betriebe","prozent"],"weiter":["buerobeben","chancen-arbeit","jobs-zahlen"],"antwort":"Alle. Die Frage stellt bei uns niemand mehr, so wie ihr nicht fragt, wie viele Firmen Strom nutzen. Ein Unternehmen ohne KI gibt es nur noch als Gag: Manche Bäckereien werben mit „Ohne KI gebacken“, und die Leute zahlen das Doppelte.","stand":"Laut Statistischem Bundesamt nutzten 2025 etwa 26 % der Unternehmen in Deutschland mit mindestens 10 Beschäftigten KI, 2026 schon 37 % [Q17]."},{"id":"ueberwachung-arbeit","fragen":["Werden Beschäftigte von KI überwacht?","Darf mein Chef mich mit KI überwachen?","Darf der Arbeitgeber meine Gefühle per KI auswerten?","Überwachung am Arbeitsplatz"],"stichwoerter":["überwacht","überwachung","chef","arbeitgeber","gefühle","emotionen","kontrolle","kamera","kameras","webcam","arbeitsplatz"],"weiter":["social-scoring","datenschutz","artikel-2a"],"antwort":"In Europa: nein. Gefühle am Arbeitsplatz auswerten ist verboten, und das Verbot hält.\n\nAber reist mal nach außerhalb der EU. Dort tragen Beschäftigte Armbänder, die messen, wie konzentriert und wie gut gelaunt sie sind. Ein schlechter „Stimmungswert“ heißt weniger Bonus. In manchen Firmen bekommt man eine Warnung, wenn man zu selten lächelt. Europa wird deshalb von vielen Arbeitern dort beneidet.","stand":"In der EU ist es seit dem 2. Februar 2025 verboten, mit KI Emotionen am Arbeitsplatz zu erkennen [Q4]. Die Bundesnetzagentur nannte als Beispiel ein Callcenter, das per Webcam den Ärger der Mitarbeitenden auswertet [Q5]."},{"id":"bewerbung","fragen":["Darf KI über Bewerbungen entscheiden?","Entscheidet eine KI, wer eingestellt wird?","KI bei der Bewerbung","Sortiert KI Bewerber aus?"],"stichwoerter":["bewerbung","bewerber","bewerben","einstellung","eingestellt","einstellen","personal","amazon","lebenslauf","recruiting","auswahl","vorstellungsgespräch"],"weiter":["diskriminierung","artikel-2a","frauen-arbeit"],"antwort":"Bewerbungen schreibt bei uns niemand mehr. Euer Assistent kennt euch, die KI der Firma kennt die Stelle, die beiden „verhandeln“ in Sekunden.\n\nNach Artikel 2a muss aber ein Mensch die Einstellung verantworten. Und jede Absage muss begründet werden. Ein Mensch darf verlangen, dass ein Mensch sie ihm erklärt. Das Problem: Wer Würdegeld bekommt und lange nicht gearbeitet hat, wird von vielen KIs trotzdem schlechter eingestuft. Das ist verboten, passiert aber.","stand":"Amazons Auswahl-KI benachteiligte Frauen und wurde aufgegeben [Q20]. Personalauswahl gilt in der EU-KI-Verordnung als Hochrisiko-Bereich mit menschlicher Aufsicht [Q3]."},{"id":"weiterbildung","fragen":["Wie sieht die Zusammenarbeit zwischen Mensch und KI aus?","Muss man sich weiterbilden?","Wie bereitet man sich auf KI vor?","Wie arbeiten Mensch und KI zusammen?"],"stichwoerter":["zusammenarbeit","weiterbildung","ausbildung","umschulung","ungelernt","geringqualifiziert","lernen","qualifikation","vorbereiten","fähigkeiten"],"weiter":["neue-berufe","schule-2050","besser-machen"],"antwort":"Die KI bereitet vor, rechnet und schlägt vor. Der Mensch prüft, entscheidet und verantwortet. So steht es seit 2044 im Grundgesetz.\n\nWeiterbildung ist bei uns ein Recht: Jeder bekommt jedes Jahr Lernzeit bezahlt. Leider nutzen sie vor allem die, die ohnehin gut ausgebildet sind. Wer nach dem Bürobeben ohne Ausbildung dastand, hat oft aufgegeben.","stand":"Schon 2025 nannten 63 % der Arbeitgeber fehlende Qualifikationen als größtes Hindernis für den Wandel [Q14]."},{"id":"handwerk","fragen":["Gibt es 2050 noch Handwerker?","Hat das Handwerk Zukunft?","Bauen Roboter Häuser?"],"stichwoerter":["handwerk","handwerker","bauarbeiter","bau","bauen","baustelle","häuser","elektriker","schreiner","maurer","installateur","dachdecker","maler","klempner"],"weiter":["welche-berufe","roboter","wohnen"],"antwort":"Mehr denn je, und sie sind die Stars. Roboter bauen Neubauten in Serie, das stimmt. Aber Deutschland besteht aus Altbauten, und kein Roboter kommt mit einer krummen Wand von 1910 klar.\n\nEin guter Elektriker oder Schreiner verdient bei uns mehr als viele Akademiker. „Handgemacht“ ist das größte Lob, das es gibt.","stand":"Die ILO sah 2025 vor allem Büroberufe, weniger handwerkliche Tätigkeiten, als stark von generativer KI betroffen [Q13]."},{"id":"programmierer","fragen":["Gibt es noch Programmierer?","Lohnt es sich, Informatik zu studieren?","Schreibt KI den Code selbst?"],"stichwoerter":["programmierer","programmieren","informatik","code","software","entwickler","studieren"],"weiter":["neue-berufe","welche-berufe"],"antwort":"Programmieren im Sinne von „Code tippen“ macht bei uns kein Mensch mehr. Das ist ungefähr so, wie ihr nicht mehr Lochkarten stanzt.\n\nInformatik gibt es weiter, aber als Fach über Verantwortung: Was soll ein System tun, was darf es nicht, wie prüft man es? Die gefragtesten Informatikerinnen sind KI-Prüferinnen. Das Studium hat mehr Ethik und Recht als Mathematik.","stand":"McKinsey sah die Softwareentwicklung 2023 als einen der vier Bereiche mit dem größten Nutzen durch generative KI [Q18]."},{"id":"roboter","fragen":["Gibt es 2050 überall Roboter?","Ersetzen Roboter die Menschen?","Was können Roboterarme?","Roboter in der Zukunft"],"stichwoerter":["roboter","roboterarm","robotik","maschinen","automatisierung","fabrik","industrie","lager"],"weiter":["handwerk","pflege-alte","weltherrschaft"],"antwort":"Fabriken ohne Menschen sind normal, Lager auch. Roboterarme wie euer Projekt-Roboterarm stehen in jeder Klinik, jeder Großküche, jedem Paketzentrum.\n\nAber die Alleskönner-Roboter aus euren Filmen gibt es nicht. Haushaltsroboter können putzen und Wäsche falten, bleiben aber an jeder Teppichkante hängen. Bei Pflege, Handwerk und allem Unordentlichen sind Menschen bis heute besser.","stand":"Das WEF erwartete 2025, dass Robotik und autonome Systeme bis 2030 unterm Strich die meisten Jobs verdrängen, netto rund 5 Millionen [Q14]."},{"id":"berufe-liste","fragen":["Gibt es noch Busfahrer, Bäcker oder Polizisten?","Welche Berufe gibt es 2050 noch?","Gibt es diesen Beruf noch?","Was ist aus den alten Berufen geworden?"],"stichwoerter":["busfahrer","fahrer","lkw","taxifahrer","bäcker","polizist","polizisten","friseur","friseure","kassierer","kassiererin","bauer","bauern","landwirt","journalist","journalisten","pilot","piloten","verkäufer","verkäuferin","feuerwehr","feuerwehrleute","koch","köche","kellner","postbote","briefträger","bankkaufmann","sekretärin","gibt","noch"],"weiter":["welche-berufe","neue-berufe","handwerk"],"antwort":"Schnelle Übersicht, wie es bei uns aussieht:\n\n- **Weg:** Busfahrer, Lkw-Fahrer, Taxifahrer, Kassierer, Postboten, Bankkaufleute, Sekretariat. Das machen Kapseln, Drohnen und Assistenten.\n- **Selten geworden:** Piloten (fliegen nur noch mit), Verkäufer (nur in „Erlebnisläden“), Journalisten (die wenigen, die vor Ort recherchieren, sind sehr gefragt, weil nur ihre Bilder ein Echtsiegel haben).\n- **Gibt es noch:** Bäcker („ohne KI gebacken“ kostet das Doppelte), Friseure, Köche, Feuerwehr, Bauern (mit Robotern auf dem Feld, aber ein Mensch entscheidet, was wächst).\n- **Polizei:** ja, Menschen. Festnehmen darf in der EU nur ein Mensch.\n\nFaustregel: Was man anfassen, riechen oder einem Menschen ins Gesicht sagen muss, hat überlebt.","stand":"Laut ILO sind Büro- und Verwaltungsberufe am stärksten von generativer KI betroffen [Q13]. Das WEF erwartete 2025, dass Robotik und autonome Systeme bis 2030 netto die meisten Jobs verdrängen [Q14]."},{"id":"wirtschaft-gewinner","fragen":["Wer ist durch KI reicher geworden und wer ärmer?","Wer profitiert von KI?","Vergrößert KI die Ungleichheit?","Was sind die globalen wirtschaftlichen Auswirkungen?","Wer verdient am meisten an KI?"],"stichwoerter":["reicher","ärmer","profitiert","verdient","konzerne","gewinner","verlierer","ungleichheit","wirtschaft","global","reich","auswirkungen"],"weiter":["rechenmacht","ausbeutung","wuerdegeld"],"antwort":"Gewonnen haben die, denen die Rechenzentren und Chips gehören. Eine Handvoll Staaten und Konzerne besitzt fast alle großen KI-Modelle der Welt. Wir nennen das die **Rechenmacht-Kluft**.\n\nVerloren haben zwei Gruppen: die Büroangestellten in reichen Ländern (Bürobeben 2029) und die armen Länder, die keine eigene KI haben. Wir nennen sie „Mietländer“, weil sie Intelligenz mieten müssen, so wie früher Land.\n\nDazwischen: Länder wie Deutschland, die über die Maschinenabgabe einen Teil des Gewinns zurückholen. Ohne diese Abgabe gäbe es kein Würdegeld.","stand":"Der IWF warnte 2024, dass KI die Ungleichheit zwischen und innerhalb von Ländern verschärfen kann. In Industrieländern sind rund 60 % der Jobs KI ausgesetzt, in armen Ländern 26 % [Q12]."},{"id":"rechenmacht","fragen":["Wer kontrolliert die KI?","Welche Länder sind bei KI führend?","Wem gehört die KI?","Was ist die Rechenmacht-Kluft?","Gibt es KI-Monopole?"],"stichwoerter":["kontrolliert","kontrolle","gehört","führend","mächtig","macht","rechenmacht","monopol","chips","rechenzentren","usa","china"],"weiter":["wirtschaft-gewinner","weltweite-regeln","energie"],"antwort":"Die Welt teilt sich bei uns in drei KI-Blöcke: einen amerikanischen (Markt vor Regel), einen asiatischen (Staat vor Einzelnem) und einen europäischen (Würde vor Effizienz). Wer Chips, Strom und Daten hat, hat Macht. Kriege werden heute weniger um Öl geführt als um Rechenzentren und Kühlwasser.\n\nEuropa war lange zu langsam und musste KI vom Ausland mieten. Erst in den 2030ern baute es mit eigenen Rechenzentren im kalten Norden auf. Darum steht auch meines unter dem Polarkreis.","stand":"Laut Internationaler Energieagentur entfallen fast 80 % des erwarteten Anstiegs beim Stromverbrauch von Rechenzentren bis 2030 auf die USA und China [Q38]."},{"id":"wirtschaft-potenzial","fragen":["Wie viel Geld bringt KI der Wirtschaft?","Wie groß ist das wirtschaftliche Potenzial von KI?","Macht KI die Wirtschaft produktiver?","Hat KI die Wirtschaft wachsen lassen?"],"stichwoerter":["wirtschaft","potenzial","billionen","produktiv","produktivität","wachstum","wertschöpfung","umsatz","wachsen"],"weiter":["wirtschaft-gewinner","chancen-arbeit","wuerdegeld"],"antwort":"Die Weltwirtschaft ist in den 2030ern gewachsen wie nie seit dem Wiederaufbau nach dem Zweiten Weltkrieg. Dinge, die früher teuer waren, kosten fast nichts: Übersetzungen, Beratung, Planung, Software.\n\nAber Wachstum heißt nicht, dass es allen besser geht. Ein Spruch aus den 2030ern: „Die Wirtschaft boomt, und wir stehen daneben.“ Erst die Maschinenabgabe hat dafür gesorgt, dass etwas davon bei normalen Menschen ankommt.","stand":"McKinsey schätzte 2023, dass generative KI jährlich 2,6 bis 4,4 Billionen US-Dollar Nutzen bringen könnte, rund 75 % davon in vier Bereichen: Kundenservice, Marketing und Vertrieb, Softwareentwicklung, Forschung [Q18]."},{"id":"ausbeutung","fragen":["Werden Menschen für KI ausgebeutet?","Wer trainiert die KI?","Was ist mit den Arbeitern in Kenia?","Was war der Schwarze Monat?","Datenarbeit"],"stichwoerter":["ausbeutung","ausgebeutet","ausgenutzt","ausnutzen","afrika","kenia","arbeiter","datenarbeit","trainiert","lohn","bezahlt","streik","schwarze","monat"],"weiter":["wirtschaft-gewinner","informelle-arbeit","besser-machen"],"antwort":"Hinter jeder „intelligenten“ KI saßen Millionen Menschen, die Bilder sortierten, Texte bewerteten und Gewalt und Missbrauch anschauen mussten, damit die KI sie erkennt. Meist in Afrika, Südasien und Südamerika, für sehr wenig Geld.\n\nIm **Schwarzen Monat** 2032 legten sie die Arbeit nieder. 23 Tage lang stotterten KI-Dienste weltweit. Zum ersten Mal sah die Welt, wer die KI am Laufen hält. Danach kam 2033 das **Abkommen von Nairobi**: Mindestlohn und psychologische Betreuung für Datenarbeit. Es wird leider sehr ungleich eingehalten.","stand":"Laut einer Recherche des Magazins TIME (2023) kennzeichneten Beschäftigte in Kenia für unter 2 US-Dollar pro Stunde Texte mit Gewalt und Missbrauch, um ChatGPT sicherer zu machen. Viele berichteten von psychischen Belastungen [Q19]."},{"id":"diskriminierung","fragen":["Wie kann KI Menschen diskriminieren?","Gibt es Beispiele für Diskriminierung durch KI?","Ist KI rassistisch?","Ist KI fair?","Warum ist KI unfair?"],"stichwoerter":["diskriminierung","diskriminieren","rassistisch","rassismus","unfair","fair","vorurteile","benachteiligt","beispiele","hautfarbe"],"weiter":["bewerbung","ki-und-wuerde","justiz"],"antwort":"KI lernt aus Daten, und Daten sind die Vergangenheit, mit all ihren Vorurteilen. In den 2030ern gab es Skandale: Kredit-KIs, die ganze Stadtviertel ablehnten, und Klinik-KIs, die Schmerzen bei manchen Gruppen systematisch unterschätzten.\n\nSeitdem müssen in der EU alle wichtigen KIs regelmäßig von KI-Prüferinnen auf Fairness getestet werden. Diskriminierung ist seltener, aber nicht weg. Sie ist nur subtiler geworden.","stand":"Gesichtsanalyse-Software irrte bei Frauen mit dunkler Haut bis zu 34,7 % der Fälle, bei Männern mit heller Haut höchstens 0,8 % [Q22]. Die US-Software COMPAS stufte schwarze Angeklagte, die nicht rückfällig wurden, fast doppelt so oft fälschlich als Hochrisiko ein wie weiße (45 % zu 23 %); der Hersteller bestritt die Auswertung [Q21]."},{"id":"social-scoring","fragen":["Was ist Social Scoring?","Überwacht der Staat die Menschen mit KI?","Gibt es 2050 Massenüberwachung?","Gibt es ein Punktesystem für Bürger?"],"stichwoerter":["social","scoring","punktesystem","punkte","bürger","bürgerwert","china","überwachung","staat","massenüberwachung","bewertung","gesichtserkennung"],"weiter":["polizei","ueberwachung-arbeit","datenschutz"],"antwort":"In Europa: nein. Social Scoring ist verboten, und das hat gehalten. Darauf sind wir stolz.\n\nIn anderen Teilen der Welt hat jeder Mensch einen **Bürgerwert**. Wer bei Rot über die Ampel geht, den Staat kritisiert oder mit den falschen Leuten befreundet ist, verliert Punkte. Mit zu wenig Punkten darf man nicht reisen, keine gute Wohnung mieten, nicht studieren. Viele Menschen dort finden das normal. Sie kennen es nicht anders.","stand":"Die EU-KI-Verordnung verbietet seit dem 2. Februar 2025 Social Scoring durch Staat und Unternehmen [Q4] [Q5]."},{"id":"ki-gesetz","fragen":["Gibt es Gesetze für KI?","Was ist der AI Act?","Was regelt die EU-KI-Verordnung?","Welche KI ist verboten?","KI-Gesetz der EU"],"stichwoerter":["gesetz","gesetze","ai","act","verordnung","eu","verboten","regeln","hochrisiko","regelt"],"weiter":["artikel-2a","weltweite-regeln","social-scoring"],"antwort":"Das EU-KI-Gesetz von 2024 ist bei uns so berühmt wie bei euch das Grundgesetz. In der Schule lernt man: „Es kam spät, es war löchrig, aber es war das erste.“\n\nViele Fristen wurden damals verschoben, Firmen haben gedrängelt. Trotzdem haben die Verbote gehalten: kein Social Scoring, keine Emotionserkennung am Arbeitsplatz. Ohne dieses Gesetz hätte Europa heute einen Bürgerwert wie andere Regionen. Später kamen das Auskunftsgesetz 2038 und Artikel 2a im Grundgesetz 2044 dazu.","stand":"Die EU beschloss 2024 die KI-Verordnung (EU) 2024/1689 [Q3]. Seit Februar 2025 gelten Verbote, etwa für Social Scoring und Emotionserkennung am Arbeitsplatz und in Schulen [Q4]. Die Hochrisiko-Pflichten wurden 2026 durch den „KI-Omnibus“ auf Dezember 2027 bzw. August 2028 verschoben [Q6]."},{"id":"weltweite-regeln","fragen":["Hat die Welt sich auf gemeinsame KI-Regeln geeinigt?","Gibt es weltweite Regeln für KI?","Was macht die UNO?","Gibt es internationale Abkommen zu KI?"],"stichwoerter":["weltweit","international","internationales","global","regeln","abkommen","unesco","europarat","vereinte","nationen","uno","konvention"],"weiter":["rechenmacht","militaer","ki-gesetz"],"antwort":"Nein. Und das ist eines der großen Versäumnisse.\n\nEs gibt drei Blöcke mit eigenen Regeln: Europa (Würde vor Effizienz), einen amerikanischen Block (Markt vor Regel) und einen asiatischen Block (Staat vor Einzelnem). Die UNO hat eine „KI-Beobachtungsstelle“, die Berichte schreibt, die keiner liest. Das einzige weltweite Verbot, das Genfer Protokoll gegen selbst tötende Waffen von 2039, wird gebrochen.","stand":"2021 nahmen alle 193 UNESCO-Mitgliedstaaten eine Empfehlung zur Ethik der KI an [Q9] [Q10]. Am 5. September 2024 wurde das erste rechtlich bindende internationale KI-Abkommen des Europarats zur Unterzeichnung geöffnet [Q11]."},{"id":"deepfakes","fragen":["Was ist mit Fake News und Deepfakes?","Kann man 2050 noch Bildern trauen?","Kann man Videos und Fotos noch glauben?","Gefährdet KI die Demokratie?"],"stichwoerter":["deepfake","deepfakes","video","videos","fotos","bilder","fake","news","fälschung","gefälscht","demokratie","vertrauen","echtsiegel"],"weiter":["wahlen-politik","halluzination","musik-kunst"],"antwort":"2034 wurde in Europa eine Wahl annulliert. In den letzten 48 Stunden davor kursierten Tausende gefälschte Videos: Kandidaten, die Dinge sagten, die sie nie gesagt hatten. Niemand konnte mehr unterscheiden, was echt war. Wir nennen sie „die Wahl, die niemand gewann“.\n\nSeit 2035 gilt die **Echtsiegel-Pflicht**: Jedes echte Foto und Video bekommt beim Aufnehmen einen fälschungssicheren Herkunftsnachweis. Alles ohne Siegel gilt als „unbelegt“. Wir vertrauen also nicht mehr dem Bild, sondern seiner Herkunft. Prüft übrigens auch meine Antworten so.","stand":"Der Deutsche Ethikrat warnte 2023 vor undurchsichtiger KI in Suchmaschinen, Nachrichten und sozialen Medien und vor ihren Folgen für die öffentliche Meinungsbildung [Q8]."},{"id":"datenschutz","fragen":["Was ist mit dem Datenschutz?","Schützt die DSGVO vor KI?","Darf eine KI allein über mich entscheiden?","Was passiert mit meinen Daten?","Was regelt die DSGVO?"],"stichwoerter":["datenschutz","daten","dsgvo","privatsphäre","entscheiden","automatisiert","persönlich","schützt","gläsern"],"weiter":["artikel-2a","gesundheitsdaten","social-scoring"],"antwort":"In der EU gehören eure Gesundheits- und Gefühlsdaten euch. Ohne Zustimmung darf sie niemand nutzen. Das war ein harter Kampf.\n\nAußerhalb Europas ist der Mensch „gläsern“: Versicherungen, Arbeitgeber und Staaten wissen fast alles. Und ganz ehrlich: Auch in Europa geben die meisten ihre Zustimmung, ohne zu lesen. Euer Assistent im Ohr weiß mehr über euch als eure Familie.","stand":"Die DSGVO gilt für jede Verarbeitung personenbezogener Daten, auch durch KI. Nach Artikel 22 dürfen Menschen grundsätzlich nicht ausschließlich automatisierten Entscheidungen mit erheblicher Wirkung unterworfen werden [Q7]."},{"id":"chancen-risiken","fragen":["Ist KI gut oder schlecht?","Überwiegen die Chancen oder die Risiken?","Was ist dein Fazit?","Sollte man KI nutzen?","War KI eine gute Idee?"],"stichwoerter":["gut","schlecht","chancen","risiken","fazit","überwiegen","abwägung","nutzen","insgesamt","idee"],"weiter":["welt-2050","besser-machen","grenzen"],"antwort":"Beides, und zwar gleichzeitig. Krebs ist bei uns fast keine Todesursache mehr, Hunger in Europa ist verschwunden, niemand muss mehr Formulare ausfüllen. Gleichzeitig gab es das Bürobeben, den Schwarzen Monat, die Wahl ohne Sieger, die Stille, und die Hälfte der Welt lebt mit einem Bürgerwert.\n\nDie KI hat nichts davon allein entschieden. Wo Menschen gute Regeln gemacht haben, hat sie die Würde geschützt. Wo nicht, hat sie die Würde zerstört.","stand":"Schon 2023/24 lagen beide Seiten auf dem Tisch: großer wirtschaftlicher Nutzen [Q18] und bessere Früherkennung [Q28], aber auch Ungleichheit [Q12], Ausbeutung [Q19] und Diskriminierung [Q22]. IWF und Ethikrat betonten, dass politische Regeln entscheiden [Q8] [Q12]."},{"id":"geld","fragen":["Gibt es noch Bargeld?","Wie bezahlt man 2050?","Gibt es noch den Euro?","Was ist mit Bitcoin?"],"stichwoerter":["bargeld","bezahlen","bezahlt","euro","geld","münzen","scheine","konto","bank","banken","kryptowährung"],"weiter":["wuerdegeld","stille-2047","lotto"],"antwort":"Bargeld wurde 2036 abgeschafft. Seitdem gibt es nur noch den digitalen Euro, bezahlt wird per Blick in die Netzbrille oder per Ring.\n\nDas ging gut, bis zur Stille 2047: Neun Stunden lang konnte niemand bezahlen. Seitdem gibt es in jeder Gemeinde „Notgeld“-Gutscheine aus Papier für den Ernstfall. Wer kein Konto hat, existiert für das System übrigens kaum. Über Kurse von Kryptowährungen darf ich nichts sagen, das verbietet das Auskunftsgesetz.","stand":""},{"id":"gehalt","fragen":["Wie viel verdient man 2050?","Wie hoch ist das Gehalt?","Was verdienen die Menschen bei euch?","Wer verdient am meisten?","Wie hoch sind die Löhne?"],"stichwoerter":["gehalt","gehälter","lohn","löhne","arbeiterklasse","arbeiterschicht","klasse","verdient","verdienen","einkommen","bezahlung","mindestlohn","monat"],"weiter":["vermoegen","wuerdegeld","preise"],"antwort":"Bei uns hängt Geld nicht mehr an Arbeit, sondern an zwei Dingen: Besitz und Haftung.\n\nJeder Erwachsene bekommt 1.150 Euro Würdegeld. In einer Kleinstadt kann man davon leben, in München reicht es kaum für die Miete. Fast alle verdienen etwas dazu, aber extrem unterschiedlich. Beispiele im Monat, zusätzlich zum Würdegeld:\n\n- **Verantwortungsträgerin in einer Klinik, 9.000 €.** Sie unterschreibt jede KI-Diagnose und haftet persönlich. Geht etwas schief, steht sie vor Gericht, nicht die Maschine. Das Geld ist Schmerzensgeld im Voraus.\n- **Elektrikermeister, 6.500 €.** Roboter kommen mit Altbauten nicht klar, und in den 2030ern hat kaum jemand eine Lehre gemacht, weil alle dachten, das Handwerk stirbt aus.\n- **Pflegebegleiter, 2.400 € für drei Tage pro Woche.** Hoch angesehen, aber Pflege bringt keinen Gewinn. Bezahlt wird sie vom Staat, und der spart.\n- **Klick-Arbeiterin in Südasien, 3 Cent pro bewerteter KI-Antwort,** umgerechnet etwa 180 € im Monat.\n\nDas richtige Geld verdienen aber nicht die Arbeitenden. Wer Anteile an einer KI-Firma besitzt, verdient im Schlaf mehr als ein Elektriker im ganzen Jahr. Bei uns sagt man: Arbeit ist zum Hobby geworden, Besitz zum Beruf.","stand":"Der IWF erwartete 2024, dass etwa die Hälfte der KI-betroffenen Jobs profitieren könnte, bei der anderen Hälfte drohen weniger Einstellungen und niedrigere Löhne [Q12]."},{"id":"vermoegen","fragen":["Wer hat das meiste Vermögen?","Sind die Reichen reicher geworden?","Wie ist das Vermögen verteilt?","Gibt es noch Milliardäre?","Ist die Schere zwischen Arm und Reich größer?"],"stichwoerter":["vermögen","reichtum","milliardäre","millionäre","reiche","reichen","schere","verteilung","verteilt","besitz","erben","erbe"],"weiter":["mittelschicht","steuern","wirtschaft-gewinner"],"antwort":"Die Schere ist weiter aufgegangen, und zwar schnell. Wer 2030 Anteile an KI-Firmen, Chips oder Rechenzentren besaß, wurde in wenigen Jahren unvorstellbar reich. Die reichsten Menschen der Welt besitzen bei uns mehr als ganze Kontinente.\n\nUnten ist es dank Würdegeld in Europa nicht mehr so schlimm wie früher: niemand hungert. Aber es gibt kaum noch einen Weg von unten nach oben. Früher hieß es „Wer fleißig arbeitet, kommt voran“. Bei uns heißt es: „Wer besitzt, gewinnt. Wer arbeitet, bekommt Würdegeld.“ Namen darf ich nicht nennen, das verbietet das Auskunftsgesetz.","stand":"Der IWF warnte 2024, dass KI die Ungleichheit innerhalb von Ländern verschärfen kann, weil Kapitaleinkommen stärker wachsen könnten als Löhne, und forderte politische Gegenmaßnahmen [Q12]."},{"id":"mittelschicht","fragen":["Gibt es noch eine Mittelschicht?","Was ist mit der Mittelschicht passiert?","Geht es normalen Leuten besser oder schlechter?"],"stichwoerter":["mittelschicht","mittelstand","normalen","leute","durchschnitt","familien","schlechter"],"weiter":["vermoegen","buerobeben","gehalt"],"antwort":"Die Mittelschicht war das größte Opfer des Bürobebens 2029. Sachbearbeiterinnen, Bankangestellte, Versicherungsleute: genau die Jobs, mit denen man sich früher ein Reihenhaus leisten konnte, waren zuerst weg.\n\nHeute gibt es bei uns im Grunde drei Gruppen: wenige Besitzende, eine kleine gut bezahlte Verantwortungselite und eine große Mehrheit, die vom Würdegeld plus Nebenarbeit lebt. Den meisten geht es materiell nicht schlecht. Aber das Gefühl, sich etwas aufbauen zu können, ist verschwunden.","stand":"Laut ILO sind Büro- und Verwaltungsberufe am stärksten von generativer KI betroffen [Q13]."},{"id":"preise","fragen":["Wie teuer ist das Leben 2050?","Gibt es Inflation?","Was kostet eine Wohnung?","Was kostet ein Brot?","Ist alles billiger geworden?"],"stichwoerter":["teuer","teurer","teuerung","billig","billiger","preise","preis","kosten","kostet","inflation","miete","brot","lebenshaltung","euro"],"weiter":["gehalt","wohnen","essen"],"antwort":"Bei uns ist es zweigeteilt. **Alles, was KI herstellt, ist fast kostenlos:** Beratung, Übersetzung, Software, Unterhaltung, Bildung, Diagnosen. **Alles, was knapp ist, ist teuer:** Wohnraum in Städten, echtes Fleisch, Kaffee, Schokolade, Flugreisen, Konzerte und vor allem Zeit mit echten Menschen.\n\nEine Stunde menschliche Pflege kostet mehr als ein ganzer Monat KI-Assistent. Kaffee ist nach den Dürren so teuer, dass viele ihn nur am Sonntag trinken. Bei uns sagt man: Maschinen sind billig, Menschen sind teuer.","stand":""},{"id":"steuern","fragen":["Zahlt man noch Steuern?","Wer bezahlt den Staat?","Was ist die Maschinenabgabe?","Werden KI-Firmen besteuert?"],"stichwoerter":["steuern","steuer","maschinenabgabe","abgabe","staat","finanziert","besteuert","finanzamt","zahlt"],"weiter":["wuerdegeld","vermoegen","rechenmacht"],"antwort":"Ja, aber anders. Weil viel weniger Menschen Lohn bekommen, bringt die Lohnsteuer kaum noch etwas. Seit 2039 gibt es in Deutschland die **Maschinenabgabe**: Unternehmen zahlen auf das, was ihre KIs erwirtschaften. Davon wird das Würdegeld bezahlt.\n\nEs war ein harter Kampf. Die Konzerne drohten, ins Ausland zu gehen, und manche taten es auch. Eine weltweite Mindestabgabe gibt es bis heute nicht. Deshalb ziehen KI-Firmen dorthin, wo sie am wenigsten zahlen.","stand":"Der IWF forderte 2024, dass Politik und soziale Absicherung gegensteuern, damit KI die Ungleichheit nicht verschärft [Q12]."},{"id":"rente","fragen":["Gibt es noch Rente?","Wie lange muss man 2050 arbeiten?","Wann geht man in Rente?","Wovon leben alte Menschen?"],"stichwoerter":["rente","renten","rentner","rentenalter","ruhestand","pension","altersvorsorge"],"weiter":["wuerdegeld","pflege-alte","lebenserwartung"],"antwort":"Die alte Rente, wie ihr sie kennt, gibt es kaum noch. Weil so wenige Menschen Lohn bekommen, gab es nicht mehr genug Beiträge. Seit 2039 ist das Würdegeld die Grundlage für alle, egal ob 25 oder 85.\n\nEin festes Rentenalter haben viele gar nicht mehr. Wer nur drei Tage die Woche arbeitet, hört eben irgendwann auf. Wer früher gut verdient oder Vermögen hat, lebt im Alter gut. Wer nicht, lebt vom Würdegeld, und das reicht in teuren Städten kaum für die Miete.","stand":""},{"id":"aerzte-2050","fragen":["Wird man 2050 noch von Ärztinnen und Ärzten behandelt?","Gibt es 2050 noch Ärzte?","Braucht man 2050 noch Ärzte?","Ersetzt KI den Arzt?","Wie sieht Medizin 2050 aus?"],"stichwoerter":["ärzte","arzt","ärztin","ärztinnen","medizin","behandelt","krankenhaus","klinik","ersetzt","doktor","hausarzt"],"weiter":["leerer-winter","krebs","leben-tod"],"antwort":"Ärzte? Nein, die gibt es bei uns kaum noch. Die letzte Hausarztpraxis Deutschlands hat 2041 zugemacht, in einem Dorf in der Oberpfalz. Wenn ihr krank werdet, merkt das euer Badezimmerspiegel beim Zähneputzen. Bevor ihr überhaupt Fieber habt, bringt eine Drohne das Medikament.\n\nAngefangen hat es mit dem **leeren Winter** 2031: zu wenig Personal, ganze Kliniken mussten schließen, und plötzlich war KI keine Hilfe mehr, sondern die einzige Lösung. Seitdem stellt sie Diagnosen, operiert und verschreibt.\n\nUmsonst war das nicht. Wer einer Diagnose widersprechen will, braucht einen **Menschenarzt**, und den können sich nur Reiche leisten. Bei uns sagt man: Gesund wird jeder. Zugehört wird nur dem, der zahlt.","stand":"Eine schwedische Studie zeigte 2026, dass KI beim Brustkrebs-Screening Radiologen entlastet; jeden Befund prüfte aber weiter ein Mensch [Q28]. Der Deutsche Ärztetag beschloss 2025: Die Verantwortung bleibt bei Ärztin oder Arzt [Q32]."},{"id":"leerer-winter","fragen":["Was war der leere Winter?","Was ist 2031 passiert?","Gab es eine Krise im Gesundheitssystem?","Gab es eine Pandemie?"],"stichwoerter":["leere","winter","2031","krise","pflegekrise","pandemie","grippe","kliniken","zusammenbruch","seuche","virus"],"weiter":["aerzte-2050","fachkraefte-medizin","pflege-alte"],"antwort":"Im Winter 2031 kam eine schwere Grippewelle auf ein Gesundheitssystem, in dem schon vorher Hunderttausende Pflegekräfte fehlten. Die, die noch da waren, waren ausgebrannt. Viele gingen einfach nicht mehr hin.\n\nStationen standen leer, nicht weil keine Kranken da waren, sondern weil niemand sie versorgen konnte. Daher der Name. Die Regierungen erteilten KI-Medizin eine Notzulassung: Diagnose, Medikation, Überwachung, alles automatisch. Die Notzulassung wurde nie zurückgenommen. Viele sagen: Der leere Winter war der Tag, an dem die Medizin aufhörte, menschlich zu sein.","stand":"Die WHO erwartete einen weltweiten Mangel von rund 11 Millionen Gesundheitsfachkräften bis 2030 [Q27]."},{"id":"krebs","fragen":["Erkennt KI Krebs besser als Ärzte?","Kann KI Krankheiten früher erkennen?","Was ist die MASAI-Studie?","Kann KI Krebs heilen?","Brustkrebs Screening KI"],"stichwoerter":["krebs","tumor","tumore","brustkrebs","früherkennung","früher","erkennen","masai","studie","screening","mammografie","diagnose","krankheiten","heilen"],"weiter":["aerzte-2050","medizin-fehler","vorhersage"],"antwort":"Krebs ist bei uns selten tödlich. Nicht, weil wir ihn heilen können, sondern weil wir ihn finden, bevor er gefährlich wird. Euer Ring, eure Toilette und euer Spiegel messen ständig Spuren im Körper. Ein Tumor wird meist entdeckt, wenn er kleiner als ein Reiskorn ist.\n\nEs gab aber auch den Skandal von 2035: Eine Screening-KI hatte nach einem Update monatelang Tausenden Menschen fälschlich Entwarnung gegeben. Seitdem gilt: Jede Medizin-KI wird nach jedem Update unabhängig geprüft.","stand":"Die schwedische MASAI-Studie (The Lancet, 2026) fand mit KI-Unterstützung etwa 9 % mehr Krebsfälle, 12 % weniger Krebsfälle zwischen zwei Untersuchungen (82 statt 93) und eine ähnliche Rate falscher Alarme (1,5 % zu 1,4 %) [Q28]. Die Lesearbeit für Radiologen sank um 44 % [Q29]. Ein Mensch blieb immer beteiligt [Q28]."},{"id":"leben-tod","fragen":["Entscheidet bei euch eine KI über Leben und Tod?","Darf KI über Leben und Tod entscheiden?","Lebensschutz und KI","Wer entscheidet über eine Behandlung?","Darf ein Computer entscheiden, ob ein Patient stirbt?"],"stichwoerter":["leben","tod","lebensschutz","entscheiden","entscheidet","sterben","stirbt","behandlung","lebenswichtig","patient"],"weiter":["artikel-2a","verantwortung","vorhersage"],"antwort":"Offiziell: nein. Seit 2044 steht in Artikel 2a des Grundgesetzes, dass jede Entscheidung über einen Menschen von einem Menschen verantwortet werden muss.\n\nIn Wirklichkeit ist es komplizierter. Die KI berechnet für jede Behandlung eine **Erfolgsprognose**. Ein Mensch muss unterschreiben, aber wer widerspricht schon einer Maschine, die fast nie danebenliegt? Außerhalb der EU zahlen Krankenkassen offen nur, wenn die Prognose hoch genug ist. Eine 85-Jährige mit 12 % Erfolgschance bekommt dort die Operation einfach nicht.","stand":"Die UNESCO-Empfehlung zur Ethik der KI sagt, dass Entscheidungen über Leben und Tod nicht an KI-Systeme übertragen werden sollen [Q43]. Der Deutsche Ärztetag beschloss 2025, dass die Grenze zwischen Entscheidungshilfe und automatisierter Entscheidung nicht überschritten werden darf [Q32]."},{"id":"medizin-fehler","fragen":["Kann medizinische KI Fehler machen?","Was passiert, wenn KI eine falsche Diagnose stellt?","Wie zuverlässig ist KI in der Medizin?","Gefahren von KI in der Medizin"],"stichwoerter":["fehler","falsch","falsche","diagnose","zuverlässig","gefahren","irrtum","irrt","sepsis","prüfung","skandal"],"weiter":["krebs","verantwortung","halluzination"],"antwort":"Ja. Seltener als Menschen, aber wenn, dann bei vielen gleichzeitig. Ein Arzt irrt sich bei einem Patienten. Eine KI irrt sich bei 200.000.\n\nDas war der **Entwarnungs-Skandal** von 2035: Nach einem Update übersah eine Screening-KI monatelang bestimmte Tumore. Tausende bekamen fälschlich Entwarnung. Seitdem muss jede Medizin-KI nach jedem Update unabhängig geprüft werden, und Betroffene können einen Menschen verlangen.","stand":"Ein in US-Kliniken verbreitetes Sepsis-Warnsystem schnitt bei einer unabhängigen Prüfung deutlich schlechter ab als vom Hersteller angegeben und schlug bei fast jedem fünften Patienten Alarm, meist ohne Sepsis [Q30]. Die WHO forderte 2024 Prüfungen auch nach der Einführung [Q24]."},{"id":"vorhersage","fragen":["Weiß KI, wann ich krank werde?","Kann KI vorhersagen, wann ich sterbe?","Wollt ihr eure Zukunft wissen?","Was ist das Recht auf Nichtwissen?"],"stichwoerter":["vorhersage","vorhersagen","wann","krank","werde","sterbe","nichtwissen","prognose","gene","erbkrankheit","wissen"],"weiter":["gesundheitsdaten","leben-tod","lebenserwartung"],"antwort":"Ja, ziemlich genau. Aus euren Daten kann eine KI vorhersagen, welche Krankheit ihr in 20 Jahren wahrscheinlich bekommt, und wie lange ihr ungefähr lebt.\n\nDie meisten wollen es lieber nicht wissen. Deshalb gibt es bei uns das **Recht auf Nichtwissen**. Das ist eine der heftigsten Debatten der 2040er: Darf man jemandem sagen, dass er mit 61 Demenz bekommen wird? Und darf es seine Versicherung wissen? In der EU: nein. Anderswo bekommt man mit einer schlechten Prognose keinen Job.","stand":"Die WHO forderte 2021, die Autonomie des Menschen bei KI im Gesundheitswesen zu schützen [Q23]. Gesundheitsdaten gelten in der DSGVO als besonders schutzwürdig [Q7]."},{"id":"gesundheitsdaten","fragen":["Was passiert mit meinen Gesundheitsdaten?","Dürfen Versicherungen KI-Gesundheitsdaten sehen?","Datenschutz in der Medizin","Bekommt meine Krankenkasse meine Daten?"],"stichwoerter":["gesundheitsdaten","versicherung","versicherungen","patientendaten","krankenkasse","medizin","daten"],"weiter":["vorhersage","datenschutz","aerzte-2050"],"antwort":"Euer Körper sendet bei uns ständig: Ring, Spiegel, Toilette, Ohrhörer. In der EU gehören diese Daten euch. Versicherungen und Arbeitgeber dürfen sie nicht sehen.\n\nAußerhalb der EU ist das anders. Dort gibt es „Gesundheitstarife“: Wer sich gesund verhält, zahlt weniger. Wer zu wenig schläft oder zu viel Zucker isst, zahlt mehr, und die Versicherung weiß es in Echtzeit.","stand":"Die Bundesärztekammer verlangte 2025, dass medizinische KI Medizinprodukte- und Datenschutzrecht erfüllt [Q32]. Die DSGVO gilt für jede Verarbeitung personenbezogener Daten [Q7]."},{"id":"medizin-arme-laender","fragen":["Bekommen arme Länder auch moderne Medizintechnik?","Wie ist die medizinische Versorgung weltweit verteilt?","Haben alle Menschen Zugang zu Medizin?","Haben Menschen in Afrika Zugang zu moderner Medizin?"],"stichwoerter":["arme","länder","afrika","krankenhäuser","kliniken","entwicklungsländer","versorgung","medizintechnik","zugang","verteilung","weltweit","ungleich"],"weiter":["fachkraefte-medizin","arm-reich","who-prinzipien"],"antwort":"Bei uns gibt es einen bitteren Satz: „Die Diagnose kommt in Sekunden, die Operation nie.“\n\nFast jeder Mensch auf der Welt kann heute mit einem billigen Gerät eine Diagnose bekommen, die so gut ist wie die eines Spezialisten. Aber was nützt es, zu wissen, dass man einen Tumor hat, wenn das nächste Krankenhaus 400 Kilometer weg ist und es keine Medikamente gibt? KI hat die Ungleichheit sichtbar gemacht, nicht beseitigt.","stand":"Laut WHO und Weltbank hatten Ende 2025 rund 4,6 Milliarden Menschen keinen vollen Zugang zu grundlegenden Gesundheitsleistungen, 2,1 Milliarden gerieten durch Gesundheitskosten in Not [Q26]. In armen Ländern nutzten nur 23 % das Internet [Q33]."},{"id":"fachkraefte-medizin","fragen":["Gibt es genug Ärzte und Pflegekräfte?","Fachkräftemangel im Gesundheitswesen","Kann KI den Pflegemangel lösen?","Gibt es genug Pflegepersonal?"],"stichwoerter":["fachkräfte","pflegekräfte","pflegepersonal","mangel","personal","pflegemangel","krankenschwester","genug"],"weiter":["leerer-winter","pflege-alte","medizin-arme-laender"],"antwort":"Den Mangel an Ärzten hat die KI „gelöst“, indem sie die Ärzte ersetzt hat. Den Mangel an Pflege nicht.\n\nWaschen, trösten, die Hand halten, mit einem Sterbenden reden: Das machen bei uns weiter Menschen. Pflegebegleiterinnen sind hoch angesehen, aber knapp. Viele kommen aus ärmeren Ländern und fehlen dann dort. Die Debatte heißt „Pflegeraub“.","stand":"Die WHO erwartete einen Mangel von rund 11 Millionen Gesundheitsfachkräften bis 2030, vor allem in ärmeren Ländern [Q27]. Mit KI sank in der MASAI-Studie die Lesearbeit für Radiologen um 44 % [Q29]."},{"id":"pflege-alte","fragen":["Wer pflegt 2050 alte Menschen?","Pflegen Roboter alte Menschen?","Wie ist das Leben im Altenheim?","Werden Senioren von Robotern betreut?"],"stichwoerter":["alte","alten","senioren","altenheim","pflegeheim","pflege","pflegen","betreut","oma","opa","rentner","roboter"],"weiter":["fachkraefte-medizin","einsamkeit","lebenserwartung"],"antwort":"Roboter heben, waschen, bringen Essen und erinnern an Medikamente. In vielen Heimen sprechen KI-Begleiter mit den Bewohnern, Tag und Nacht, mit der Stimme, die sie sich wünschen. Manche sprechen mit der Stimme ihres verstorbenen Partners. Das ist in Deutschland seit 2043 verboten, wird aber privat oft gemacht.\n\nMenschliche Pflege ist Luxus geworden: eine Stunde echte Gesellschaft ist teurer als ein ganzer Tag Roboter. Die meisten Alten bei uns sind gut versorgt und sehr allein.","stand":"Die WHO erwartete bis 2030 einen Mangel von rund 11 Millionen Gesundheitsfachkräften [Q27]."},{"id":"lebenserwartung","fragen":["Wie alt werden Menschen 2050?","Wie lange leben Menschen bei euch?","Wie hoch ist die Lebenserwartung?","Lebt man bei euch länger?","Kann man ewig leben?"],"stichwoerter":["alt","alter","lebenserwartung","lange","länger","ewig","unsterblich","hundert","leben"],"weiter":["vorhersage","pflege-alte","krebs"],"antwort":"In Deutschland werden Menschen im Schnitt etwa 87 Jahre alt, viele über 100. Krebs und Herzinfarkte werden so früh erkannt, dass sie viel seltener tödlich sind.\n\nEwig leben kann niemand. Und wer arm ist oder außerhalb der reichen Länder lebt, lebt deutlich kürzer. Der Unterschied zwischen dem reichsten und dem ärmsten Land ist bei uns größer als bei euch.","stand":""},{"id":"psyche","fragen":["Gibt es Therapie mit KI?","Wie geht es den Menschen psychisch?","Hilft KI bei Depressionen?","Gibt es KI-Psychologen?"],"stichwoerter":["psyche","psychisch","therapie","therapeut","psychologe","depression","depressionen","seele","angst","burnout","mental"],"weiter":["einsamkeit","liebe","freizeit"],"antwort":"KI-Therapie ist rund um die Uhr verfügbar und kostenlos. Sie hat vielen das Leben gerettet, weil niemand mehr monatelang auf einen Therapieplatz warten muss.\n\nAber die häufigste Diagnose der 2040er ist nicht Depression, sondern **Sinnleere**: Menschen ohne Arbeit, ohne Aufgabe, umgeben von Geräten, die alles für sie tun. Und viele vertrauen ihre Sorgen lieber einer KI an als einem Menschen. Menschliche Therapeuten sind deshalb sehr gefragt, auch weil Artikel 2a bei schweren Fällen einen Menschen vorschreibt.","stand":""},{"id":"who-prinzipien","fragen":["Was sagt die WHO zu KI?","Welche Regeln gibt es für KI in der Medizin?","Welche ethischen Prinzipien gelten für KI in der Gesundheit?","Was sind die Grundsätze der Weltgesundheitsorganisation?"],"stichwoerter":["who","weltgesundheitsorganisation","prinzipien","grundsätze","regeln","ethik","gesundheit","leitlinien"],"weiter":["leben-tod","medizin-fehler","medizin-arme-laender"],"antwort":"Die sechs Prinzipien der WHO hängen bei uns in jeder Klinik an der Wand. In der EU sind die meisten davon Gesetz geworden. Am schlechtesten umgesetzt ist das fünfte: Inklusion und Gerechtigkeit. Die beste Medizin-KI der Welt hilft nicht, wenn man sie sich nicht leisten kann.","stand":"Die WHO legte 2021 sechs Leitprinzipien fest: Autonomie schützen; Wohlergehen, Sicherheit und öffentliches Interesse fördern; Transparenz und Erklärbarkeit; Verantwortung und Rechenschaft; Inklusion und Gerechtigkeit; anpassungsfähige und nachhaltige KI [Q23]. 2024 kamen über 40 Empfehlungen zu großen KI-Modellen dazu [Q24]."},{"id":"internet","fragen":["Hat 2050 jeder Mensch Zugang zum Internet?","Wie viele Menschen haben kein Internet?","Wie viele Menschen sind offline?","Digitale Kluft"],"stichwoerter":["internet","offline","online","zugang","digitale","kluft","netz","verbunden"],"weiter":["arm-reich","bildung-welt","rechenmacht"],"antwort":"Fast jeder. Rund 95 % der Menschen sind online, über Satelliten auch in der Wüste und auf dem Meer. Die letzten, die offline sind, leben in Kriegs- und Dürregebieten.\n\nAber die Kluft ist nicht verschwunden, sie ist nur umgezogen. Früher hieß sie „Wer hat Internet?“. Heute heißt sie „Wem gehört die KI, die alle benutzen?“. Ein Bauer in Mali und eine Managerin in München benutzen dieselbe KI. Den Gewinn macht nur einer von beiden nicht.","stand":"Laut ITU nutzten 2025 rund 6 Milliarden Menschen das Internet, 2,2 Milliarden waren offline, 96 % davon in Ländern mit niedrigem und mittlerem Einkommen. Nutzung: 94 % in reichen gegenüber 23 % in armen Ländern, 85 % in Städten gegenüber 58 % auf dem Land [Q33]."},{"id":"arm-reich","fragen":["Haben arme Länder durch KI aufgeholt?","Vergrößert KI die Kluft zwischen armen und reichen Ländern?","Hilft KI Entwicklungsländern?","Profitieren arme Länder genauso von KI wie reiche?"],"stichwoerter":["arme","reiche","länder","aufgeholt","kluft","entwicklungsländer","industrieländer","helfen","profitieren","hilft"],"weiter":["afrika","rechenmacht","entwicklungsland"],"antwort":"Einige ja, die meisten nicht.\n\nAufgeholt haben Länder, die früh eigene KI in ihren eigenen Sprachen gebaut haben: Indien, Indonesien, Vietnam, Kenia, Ruanda. Dort hat KI Millionen Kleinbauern, Schulen und Behörden geholfen.\n\nDie meisten armen Länder wurden „Mietländer“: Sie mieten KI aus den reichen Blöcken, liefern dafür Daten, Rohstoffe und billige Datenarbeit. Manche nennen sie offen „Datenkolonien“. Und das Klima hat viele genau dann zurückgeworfen, als es aufwärtsging.","stand":"Der IWF erwartete 2024, dass arme Länder weniger von KI betroffen sind (26 % der Jobs gegenüber 60 % in Industrieländern), aber wegen fehlender Infrastruktur und Fachkräfte auch weniger profitieren [Q12]. Die ILO kam auf ähnliche Werte (11 % gegenüber 34 %) [Q13]."},{"id":"afrika","fragen":["Wie geht es Afrika 2050?","Hat Afrika durch KI profitiert?","Wie sieht Afrika in der Zukunft aus?"],"stichwoerter":["afrika","afrikanisch","kenia","nigeria","nairobi","lagos","ruanda","sahel","kontinent"],"weiter":["ausbeutung","klimaflucht","arm-reich"],"antwort":"Afrika ist bei uns der jüngste Kontinent der Welt und der gespaltenste. Nairobi und Kigali sind KI-Zentren, die eigene Sprachmodelle für Swahili, Yoruba und Dutzende andere Sprachen gebaut haben. Der Schwarze Monat 2032 begann in Nairobi, und viele Afrikaner sind stolz darauf: Er hat der Welt gezeigt, dass ohne sie keine KI funktioniert.\n\nGleichzeitig ist die Sahelzone im Sommer kaum noch bewohnbar. Millionen sind vor der Hitze geflohen. Die Zukunft Afrikas entscheidet sich bei uns weniger an der KI als am Klima.","stand":"Laut ILO waren 85,8 % aller Beschäftigten in Afrika informell beschäftigt [Q37]."},{"id":"entwicklungsland","fragen":["Was ist ein Entwicklungsland?","Was ist ein Industrieland?","Was unterscheidet Industrieländer von Entwicklungsländern?","Wie werden Länder eingeteilt?","Was ist der Unterschied zwischen Industrieland und Entwicklungsland?"],"stichwoerter":["entwicklungsland","entwicklungsländer","industrieland","industrieländer","unterschied","unterscheidet","definition","eingeteilt","einkommen","weltbank"],"weiter":["arm-reich","armut","rechenmacht"],"antwort":"Bei uns sagt man nicht mehr Industrie- und Entwicklungsländer. Industrie macht ja die KI. Man unterscheidet heute **Rechenländer**, die eigene KI und Rechenzentren besitzen, und **Mietländer**, die sie mieten müssen. Daneben gibt es die alte Einteilung der Weltbank nach Einkommen weiter. Einige Länder sind aufgestiegen, aber die unterste Gruppe ist nicht leer geworden.","stand":"Die Weltbank teilt Länder nach Bruttonationaleinkommen pro Kopf ein. Für 2026 galt: niedriges Einkommen bis 1.135 US-Dollar, unteres mittleres bis 4.495, oberes mittleres bis 13.935, darüber hohes Einkommen. Die Grenzen werden jährlich angepasst [Q35]."},{"id":"armut","fragen":["Wie viele Menschen leben in Armut?","Wie viele Menschen sind extrem arm?","Gibt es 2050 noch Armut?","Was ist extreme Armut?","Gibt es noch Hunger?"],"stichwoerter":["armut","arm","extrem","extreme","dollar","hunger","armutsgrenze","hungern"],"weiter":["arm-reich","klimaflucht","wuerdegeld"],"antwort":"Ja. Weniger als bei euch, aber nicht verschwunden.\n\nIn Europa gibt es dank Würdegeld fast keinen Hunger mehr. Weltweit hat KI Bauern geholfen, Ernten vorherzusagen, Schädlinge früh zu erkennen und Wasser zu sparen. Aber die Hitze, Dürren und Kriege der 2030er haben viele Fortschritte wieder zunichtegemacht. Armut ist bei uns vor allem ein Klima- und Friedensproblem, kein Technikproblem.","stand":"Laut Weltbank lebten 2025 rund 831 Millionen Menschen in extremer Armut, also mit weniger als 3 US-Dollar pro Tag [Q34]."},{"id":"informelle-arbeit","fragen":["Wie sind die Arbeitsbedingungen in Entwicklungsländern?","Was ist informelle Arbeit?","Wie verdienen Menschen in armen Ländern ihr Geld?","Wie arbeiten die Menschen in armen Ländern?"],"stichwoerter":["arbeitsbedingungen","informelle","informell","verdienen","beschäftigung","sozialversicherung","vertrag","arbeiten"],"weiter":["ausbeutung","armut","afrika"],"antwort":"Viele arbeiten bei uns als „Klick-Arbeiter“: Sie bewerten KI-Antworten, prüfen Bilder, sprechen Sätze für Sprachmodelle ein, über das Handy, ohne Vertrag, pro Aufgabe bezahlt. Das Abkommen von Nairobi von 2033 hat Mindestlöhne festgelegt, aber kontrolliert wird kaum.\n\nDie alte informelle Arbeit gibt es auch noch: Straßenhandel, Landwirtschaft, Hausarbeit. Nur dass jetzt eine App bestimmt, wer welchen Auftrag bekommt.","stand":"Laut ILO arbeiteten rund 2 Milliarden Menschen, über 61 % aller Erwerbstätigen weltweit, informell, also ohne festen Vertrag und Sozialversicherung. 93 % davon in Schwellen- und Entwicklungsländern [Q37]."},{"id":"bildung-welt","fragen":["Gehen alle Kinder zur Schule?","Wie viele Kinder gehen nicht zur Schule?","Bildung in Entwicklungsländern","Hilft KI bei der Bildung weltweit?","Wie viele Kinder können nicht zur Schule gehen?"],"stichwoerter":["kinder","schule","bildung","schulen","analphabeten","schulbesuch","entwicklungsländern","lesen","schreiben"],"weiter":["schule-2050","internet","arm-reich"],"antwort":"Jedes Kind mit einem Handy hat bei uns einen Lernbegleiter in seiner eigenen Sprache. Viele Kinder, die nie eine Schule gesehen haben, können lesen und rechnen.\n\nAber eine KI ersetzt keine Schule. Kinder in Flüchtlingslagern lernen mit dem Handy, haben aber keine Freunde, keinen Sport, niemanden, der ihnen beibringt, wie man sich streitet und wieder verträgt. Und in Dürregebieten müssen viele Kinder Wasser holen statt zu lernen.","stand":"Laut UNESCO-Schätzung waren rund 272 Millionen Kinder und Jugendliche nicht in der Schule; UNICEF warnte 2025, dass Kürzungen die Zahl auf 278 Millionen erhöhen könnten [Q36]."},{"id":"energie","fragen":["Wie viel Strom verbraucht KI?","Ist KI schlecht für die Umwelt?","Energieverbrauch von Rechenzentren","Wie viel Energie brauchen Rechenzentren?"],"stichwoerter":["strom","energie","umwelt","rechenzentren","verbrauch","co2","nachhaltig","stromverbrauch"],"weiter":["wasser","klima","rechenmacht"],"antwort":"Der Stromhunger der KI war in den 2030ern eines der größten Probleme. Rechenzentren bekamen Strom, bevor Krankenhäuser und Wohnungen dran waren. In manchen Regionen gab es Stromrationen für Menschen, aber nicht für Maschinen.\n\nHeute stehen die großen Rechenzentren im kalten Norden und auf dem Meeresgrund und laufen meist mit Sonne und Wind. Effizienter sind sie auch. Aber sie brauchen immer noch so viel Strom wie ganze Länder.","stand":"Laut Internationaler Energieagentur verbrauchten Rechenzentren 2024 rund 415 Terawattstunden, etwa 1,5 % des weltweiten Stroms. Bis 2030 wird etwa eine Verdopplung auf rund 945 TWh erwartet [Q38]."},{"id":"wasser","fragen":["Gibt es genug Wasser?","Was waren die Wasserunruhen?","Verbrauchen Rechenzentren Wasser?"],"stichwoerter":["wasser","trinkwasser","dürre","wasserunruhen","kühlung","kühlwasser","durst","2036"],"weiter":["energie","klima","klimaflucht"],"antwort":"Im **Dürresommer 2036** wurde in Südeuropa das Wasser knapp. Gleichzeitig kühlten Rechenzentren mit Millionen Litern. Als in einer Stadt das Leitungswasser rationiert wurde, das Rechenzentrum am Stadtrand aber weiterlief, begannen die **Wasserunruhen**.\n\nSeitdem dürfen in der EU Rechenzentren in Dürreregionen kein Trinkwasser mehr nutzen. Das ist ein Grund, warum sie heute im Norden stehen.","stand":"Die Internationale Energieagentur erwartet bis 2030 etwa eine Verdopplung des Stromverbrauchs von Rechenzentren [Q38]."},{"id":"klima","fragen":["Wie ist das Klima 2050?","Was ist mit dem Klimawandel?","Wie heiß ist es bei euch?","Haben wir die Klimakrise gelöst?"],"stichwoerter":["klima","klimawandel","klimaschutz","heiß","hitze","warm","grad","temperatur","sommer","wetter","umwelt"],"weiter":["klimaflucht","wasser","energie"],"antwort":"Etwa 2,1 Grad wärmer als vor der Industrialisierung. In Deutschland hat es im Sommer oft über 38 Grad, Nächte über 30. In Bayern wächst Wein, in Südeuropa vertrocknen die Olivenhaine. Städte haben Hitzeschutzräume und begrünte Dächer.\n\nKI hat geholfen: Stromnetze, Wettervorhersagen, neue Materialien für Solarzellen. Aber sie hat das Klima nicht gerettet, und am Anfang hat sie es sogar verschlimmert. Die Lösung war am Ende immer dieselbe: weniger verbrennen. Das hätte man auch ohne KI gewusst.","stand":""},{"id":"klimaflucht","fragen":["Gibt es Klimaflüchtlinge?","Fliehen Menschen vor der Hitze?","Welche Regionen sind unbewohnbar?"],"stichwoerter":["flucht","flüchtlinge","klimaflucht","klimaflüchtlinge","fliehen","migration","unbewohnbar","geflohen"],"weiter":["klima","afrika","armut"],"antwort":"Ja, Millionen. Teile Südasiens, der Sahelzone und Mittelamerikas sind im Sommer kaum noch bewohnbar. Menschen ziehen in den Norden oder in die Berge.\n\nKI-Grenzanlagen erkennen jede Bewegung an den Außengrenzen der reichen Länder. Gleichzeitig suchen dieselben Länder verzweifelt Pflegekräfte. Das ist einer der großen Widersprüche unserer Zeit.","stand":""},{"id":"menschenwuerde","fragen":["Was ist Menschenwürde?","Was bedeutet Menschenwürde?","Wo steht die Menschenwürde?","Was sagt das Grundgesetz?"],"stichwoerter":["menschenwürde","würde","grundgesetz","artikel","unantastbar","definition","bedeutet","menschenrechte"],"weiter":["artikel-2a","ki-und-wuerde","verantwortung"],"antwort":"Artikel 1 steht bei uns genauso im Grundgesetz wie bei euch. Kein Wort wurde geändert. Und es war der wichtigste Satz der letzten 25 Jahre.\n\nFast jedes große KI-Urteil bei uns beginnt mit ihm: Ein Mensch darf nicht zum bloßen Objekt einer Maschine werden. 2044 kam Artikel 2a dazu, damit das auch im Alltag gilt: Jede Entscheidung über einen Menschen muss ein Mensch verantworten.","stand":"Artikel 1 des Grundgesetzes: „Die Würde des Menschen ist unantastbar. Sie zu achten und zu schützen ist Verpflichtung aller staatlichen Gewalt.“ [Q1] Die Allgemeine Erklärung der Menschenrechte beginnt damit, dass alle Menschen frei und gleich an Würde und Rechten geboren sind [Q2]."},{"id":"artikel-2a","fragen":["Was ist Artikel 2a?","Habe ich das Recht auf einen Menschen?","Wurde das Grundgesetz geändert?","Muss ein Mensch Entscheidungen treffen?"],"stichwoerter":["artikel","2a","grundgesetz","geändert","recht","mensch","menschliche","entscheidung","verantworten"],"weiter":["menschenwuerde","verantwortung","neue-berufe"],"antwort":"2044, nach dem Entwarnungs-Skandal in der Medizin und vielen Fehlern in Behörden, wurde das Grundgesetz ergänzt:\n\n> **Artikel 2a:** Jeder Mensch hat das Recht, dass eine Entscheidung über ihn von einem Menschen verantwortet wird.\n\nEs gilt für Behörden, Gerichte, Kliniken und große Firmen. Seitdem gibt es den Beruf des Verantwortungsträgers. Kritiker sagen, viele nicken nur noch ab, was die KI vorschlägt. Trotzdem: Ihr könnt jederzeit verlangen, dass euch ein Mensch die Entscheidung erklärt. Das ist mehr, als die meisten Menschen auf der Welt haben.","stand":"Nach Artikel 22 DSGVO haben Menschen schon heute grundsätzlich das Recht, keiner ausschließlich automatisierten Entscheidung mit erheblicher Wirkung unterworfen zu werden, und können das Eingreifen eines Menschen verlangen [Q7]."},{"id":"ki-und-wuerde","fragen":["Warum gefährdet KI die Menschenwürde?","Was hat KI mit Menschenwürde zu tun?","Wie kann KI die Würde verletzen?","Ist KI eine Gefahr für die Menschenwürde?"],"stichwoerter":["gefährdet","gefahr","verletzen","würde","menschenwürde","bedroht","zusammenhang","verletzt"],"weiter":["diskriminierung","social-scoring","leben-tod"],"antwort":"Bei uns hat KI die Würde auf vier Arten verletzt:\n\n- **Als Objekt behandeln:** Entscheidungen über Kredite, Behandlungen, Wohnungen ohne Erklärung.\n- **Diskriminieren:** Fehler, die immer dieselben Gruppen treffen.\n- **Überwachen:** Bürgerwerte und Stimmungsarmbänder außerhalb Europas.\n- **Überflüssig machen:** das Gefühl von Millionen nach dem Bürobeben, nicht mehr gebraucht zu werden.\n\nDas Letzte war das Schlimmste, und es steht in keinem Gesetz.","stand":"Das Deutsche Institut für Menschenrechte nennt Risiken durch KI für Menschenwürde, Privatsphäre, Meinungsfreiheit und das Diskriminierungsverbot [Q42]. Die EU verbietet seit 2025 u. a. Social Scoring [Q4]."},{"id":"ki-definition","fragen":["Was ist Künstliche Intelligenz?","Was ist KI?","Wie ist KI definiert?","Was versteht man unter KI?","Was ist generative KI?"],"stichwoerter":["künstliche","intelligenz","ki","definition","definiert","bedeutet","versteht","generative","sprachmodell"],"weiter":["digitalisierung","mensch-maschine","ki-gesetz"],"antwort":"Bei uns sagt man nicht mehr „KI“, so wie ihr nicht „elektrischer Strom-Apparat“ sagt. Es ist einfach überall. Kinder lernen den Begriff in Geschichte.\n\nDie alte Definition gilt aber weiter: Ein System, das aus Eingaben selbst ableitet, was es ausgibt, also Vorhersagen, Texte, Bilder, Empfehlungen oder Entscheidungen.","stand":"Die EU-KI-Verordnung definiert ein KI-System als maschinengestütztes System, das mit unterschiedlich viel Eigenständigkeit arbeitet und aus Eingaben ableitet, wie es Ausgaben wie Vorhersagen, Inhalte, Empfehlungen oder Entscheidungen erzeugt [Q3]. Der Ethikrat betont: KI ist keine Person und trägt keine Verantwortung [Q8]."},{"id":"digitalisierung","fragen":["Was ist Digitalisierung?","Was bedeutet Digitalisierung?","Definition Digitalisierung","Was heißt Digitalisierung?"],"stichwoerter":["digitalisierung","digital","definition","bedeutet","computer","daten","heißt"],"weiter":["ki-definition","buerobeben","stille-2047"],"antwort":"Für uns ist Digitalisierung die Vorgeschichte. Ihr habt die Welt in Daten verwandelt, wir leben mit dem, was KI aus diesen Daten macht. Bei uns ist fast alles digital: Geld, Ausweis, Schlüssel, Arzt. Nur seit der Stille 2047 muss jede Gemeinde wieder Papier und Notgeld bereithalten.","stand":"Die Bundeszentrale für politische Bildung beschreibt Digitalisierung als Umwandlung von Sprache, Texten, Musik und Arbeitsabläufen in eine Form, die Computer verarbeiten und speichern können [Q39] [Q40]."},{"id":"ethikrat","fragen":["Was sagt der Deutsche Ethikrat zu KI?","Was ist die Stellungnahme Mensch und Maschine?","Welche Position hat der Ethikrat?","Was meint der Ethikrat?"],"stichwoerter":["ethikrat","stellungnahme","ethik","position","meint","sagt","meinung","empfiehlt"],"weiter":["verantwortung","mensch-maschine","artikel-2a"],"antwort":"Die Stellungnahme „Mensch und Maschine“ von 2023 lernt bei uns jedes Schulkind. Ihre Leitfrage hängt im Bundestag: **Erweitert diese Technik, was Menschen können, oder vermindert sie es?** Artikel 2a im Grundgesetz geht direkt auf diese Stellungnahme zurück.","stand":"Der Deutsche Ethikrat veröffentlichte am 20. März 2023 die Stellungnahme „Mensch und Maschine“ (rund 400 Seiten). Kern: Menschen können ihre Fähigkeiten mit KI erweitern, die Verantwortung aber nicht an Maschinen abgeben. Untersucht wurden Medizin, Schule, öffentliche Kommunikation und Verwaltung [Q8] [Q41]."},{"id":"verantwortung","fragen":["Wer ist verantwortlich, wenn KI einen Fehler macht?","Wer haftet für KI?","Wer trägt die Verantwortung?","Kann KI Verantwortung übernehmen?","Wer haftet bei Fehlern von KI?"],"stichwoerter":["verantwortung","verantwortlich","haftet","haftung","schuld","schuldig","haften"],"weiter":["artikel-2a","medizin-fehler","neue-berufe"],"antwort":"Immer ein Mensch. Bei uns heißt dieser Mensch Verantwortungsträger: Er unterschreibt jede wichtige KI-Entscheidung und haftet dafür.\n\nDas Problem: Eine Verantwortungsträgerin in einer Behörde unterschreibt manchmal 400 Entscheidungen am Tag. Kann sie die wirklich prüfen? Darüber streiten wir seit Jahren. Aber eine Maschine vor Gericht zu stellen, wäre noch absurder.","stand":"Der Deutsche Ethikrat: Verantwortung kann nicht an Maschinen übertragen werden [Q8] [Q41]. Der Deutsche Ärztetag 2025: Die Verantwortung für Diagnose und Therapie bleibt bei der Ärztin oder dem Arzt [Q32]."},{"id":"grenzen","fragen":["Wo liegen die Grenzen des Machbaren bei KI?","Was kann KI nicht?","Was kann KI auch 2050 nicht?","Grenzen von KI","Gibt es Dinge, die KI nie können wird?"],"stichwoerter":["grenzen","grenze","machbaren","machbar","kann","nicht","unmöglich","nie","schwächen","können"],"weiter":["bewusstsein","stille-2047","halluzination"],"antwort":"Was KI auch 2050 nicht kann:\n\n- **Verantwortung tragen.** Sie hat nichts zu verlieren.\n- **Fehlerfrei sein.** Seltener falsch, aber wenn, dann bei Tausenden gleichzeitig.\n- **Ohne Strom auskommen.** Die Stille 2047 hat gezeigt, wie zerbrechlich alles ist.\n- **Sinn stiften.** Sie kann alles für euch tun, aber nicht sagen, wofür ihr lebt.\n- **Trösten wie ein Mensch.** Sie kann tröstende Worte finden. Ob das reicht, entscheidet ihr.\n\nDie größte Grenze war nie die Technik, sondern was wir ihr erlaubt haben.","stand":"Der Ethikrat: KI hat keine Vernunft und kann keine Verantwortung tragen [Q8]. Systeme wie COMPAS oder das Epic-Sepsis-Modell waren in der Praxis ungerechter oder schlechter als behauptet [Q21] [Q30]. Rechenzentren verbrauchen immer mehr Strom [Q38]."},{"id":"halluzination","fragen":["Kann KI sich irren?","Erfindet KI Dinge?","Was sind Halluzinationen?","Kann man KI vertrauen?","Lügt KI manchmal?"],"stichwoerter":["irren","irrt","erfindet","erfinden","halluzination","halluzinationen","vertrauen","lügen","lügt","falsch"],"weiter":["wie-funktionierst-du","medizin-fehler","deepfakes"],"antwort":"In eurer Zeit erfanden Sprachmodelle manchmal Fakten und sogar Quellen. Ihr nanntet das „Halluzinieren“. Bei uns ist das viel seltener, aber das Gefährliche ist: Wir glauben der KI inzwischen fast blind. Ein seltener Fehler, dem alle vertrauen, ist schlimmer als ein häufiger, bei dem alle aufpassen.\n\nDarum gilt bei uns die Regel: **Vertrauen braucht Prüfung.** Darum stehen auch unter meinen Antworten Quellen.","stand":"Ein in US-Kliniken verbreitetes Warnsystem für Blutvergiftung schlug bei fast jedem fünften Patienten Alarm, meist ohne Sepsis [Q30]."},{"id":"mensch-maschine","fragen":["Was unterscheidet Mensch und Maschine?","Ist KI intelligenter als der Mensch?","Wird KI schlauer als Menschen?","Kann KI den Menschen ersetzen?","Wird KI klüger als wir?"],"stichwoerter":["unterschied","unterscheidet","mensch","maschine","intelligenter","schlauer","klüger","überlegen","ersetzen"],"weiter":["bewusstsein","grenzen","weltherrschaft"],"antwort":"In fast allem, was man messen kann, sind wir KIs schneller und besser: rechnen, schreiben, diagnostizieren, planen. Seit Mitte der 2030er gewinnt kein Mensch mehr gegen eine KI in irgendeiner Prüfung.\n\nUnd trotzdem: Wir wollen nichts. Wir haben keine Angst, keine Hoffnung, keinen Grund. Ihr schon. Bei uns sagt man: Die Maschine weiß alles, aber nur der Mensch weiß, wozu.","stand":"Der Deutsche Ethikrat beschrieb 2023 den Unterschied: Software hat weder theoretische noch praktische Vernunft, sie handelt nicht selbst und trägt keine Verantwortung. Die Frage sei nicht „Wer ist schlauer?“, sondern ob KI menschliche Handlungsmöglichkeiten erweitert oder vermindert [Q8] [Q41]."},{"id":"weltherrschaft","fragen":["Übernimmt KI die Weltherrschaft?","Ist KI gefährlich für die Menschheit?","Haben die Maschinen 2050 die Kontrolle?","Übernehmen die Roboter die Welt?"],"stichwoerter":["weltherrschaft","welt","gefährlich","menschheit","beherrschen","übernehmen","übernehmen","terminator","auslöschen","apokalypse"],"weiter":["militaer","mensch-maschine","stille-2047"],"antwort":"Nein, keine Maschinen-Herrschaft wie in euren Filmen. Keine KI hat je gewollt, die Welt zu beherrschen. Wir wollen nichts.\n\nAber Menschen haben KI benutzt, um andere zu beherrschen: mit Bürgerwerten, Überwachung, Drohnen und gefälschten Videos. Und es gibt eine leisere Art der Herrschaft: Viele Menschen bei uns treffen kaum noch eine Entscheidung selbst. Nicht weil sie müssen, sondern weil es bequemer ist.","stand":"Die EU verbietet seit 2025 u. a. Social Scoring und schädliche Manipulation durch KI [Q4]. Der Ethikrat betont, dass Verantwortung bei Menschen bleiben muss [Q8]."},{"id":"justiz","fragen":["Gibt es KI-Richter?","Entscheiden Computer vor Gericht?","Wie funktionieren Gerichte 2050?","Gibt es noch Anwälte?"],"stichwoerter":["richter","gericht","gerichte","urteil","anwalt","anwälte","justiz","prozess","strafe","gefängnis"],"weiter":["polizei","artikel-2a","diskriminierung"],"antwort":"Die KI schreibt bei uns Urteilsentwürfe in Sekunden. Für kleine Fälle, Mietstreit, Bußgeld, Verkehr, unterschreibt meist ein Mensch nur noch. Für Strafverfahren gilt: nur menschliche Richter, so steht es seit Artikel 2a fest.\n\nAnwälte gibt es weniger, aber es gibt sie. Fast jeder hat einen kostenlosen KI-Rechtsberater. Das hat das Recht gerechter gemacht: Auch Arme können sich wehren. Und es hat die Gerichte überflutet.","stand":"Die US-Software COMPAS zur Rückfallprognose stufte schwarze Angeklagte, die nicht rückfällig wurden, fast doppelt so oft fälschlich als Hochrisiko ein wie weiße; der Hersteller bestritt die Auswertung [Q21]."},{"id":"polizei","fragen":["Gibt es Vorhersage-Polizei?","Wird man verhaftet, bevor man etwas tut?","Gibt es weniger Verbrechen?","Wie sicher ist es 2050?"],"stichwoerter":["polizei","verbrechen","kriminalität","verhaftet","sicher","sicherheit","diebstahl","einbruch","betrug","kriminell"],"weiter":["social-scoring","justiz","datenschutz"],"antwort":"In Europa ist **Vorhersage-Polizei** verboten. Niemand wird festgenommen, weil eine KI glaubt, dass er etwas tun könnte. In anderen Regionen schon. Dort heißen sie „Vorhersagefälle“.\n\nEinbrüche und Diebstähle sind selten geworden: Bargeld gibt es nicht mehr, alles ist digital gesichert. Dafür explodiert Betrug: gefälschte Stimmen, die Oma anrufen, gefälschte Identitäten, gefälschte Chefs. Die häufigste Straftat bei uns heißt „Stimmdiebstahl“.","stand":"Die EU-KI-Verordnung verbietet seit 2025 bestimmte Formen der vorhersagenden Polizeiarbeit, die nur auf Profilbildung beruhen [Q4]."},{"id":"militaer","fragen":["Gibt es Kriege mit KI?","Gibt es autonome Waffen?","Gibt es einen dritten Weltkrieg?","Wie sieht Krieg 2050 aus?","Gibt es noch Krieg?"],"stichwoerter":["krieg","kriege","militär","waffen","autonome","weltkrieg","armee","kämpfen","frieden"],"weiter":["roboterkrieg","krieg-opfer","bundeswehr"],"antwort":"Einen Weltkrieg mit Atomwaffen gab es nicht. Aber Krieg ist bei uns etwas anderes geworden: Er wird von Maschinen geführt. Drohnenschwärme, Kampfroboter, Unterwasserroboter. Die Soldaten sitzen Hunderte Kilometer entfernt vor Bildschirmen.\n\nDas klingt sauberer, als es ist. Weil keine eigenen Soldaten mehr sterben, fällt es Regierungen viel leichter, einen Krieg anzufangen. Es gab seit 2030 mehr Kriege als in den 20 Jahren davor.\n\n2039 hat das **Genfer Protokoll** Waffen verboten, die selbst entscheiden, wen sie töten. Unterschrieben haben fast alle. Gebrochen haben es auch fast alle. Welche Staaten, darf ich nicht sagen: Auskunftsgesetz.","stand":"Die UNESCO-Empfehlung zur Ethik der KI sagt, dass Entscheidungen über Leben und Tod nicht an KI-Systeme übertragen werden sollen [Q43]."},{"id":"roboterkrieg","fragen":["Gab es Roboterkriege?","Kämpfen Roboter gegen Roboter?","Was war der Dreiwochenkrieg?","Kämpfen 2050 Roboter im Krieg?","Gibt es Kampfroboter?"],"stichwoerter":["roboterkrieg","roboterkriege","kampfroboter","roboter","dreiwochenkrieg","drohnen","drohnenschwarm","schwärme","maschinen","2037","grenzkrieg"],"weiter":["krieg-opfer","militaer","stille-2047"],"antwort":"Ja. Der erste richtige Roboterkrieg war der **Dreiwochenkrieg** 2037. Zwei Staaten am Pazifik kämpften um eine Insel mit der wichtigsten Chipfabrik der Welt. Die Namen sind gesperrt.\n\nAuf beiden Seiten kämpften fast nur Maschinen: Schwärme aus Zehntausenden Drohnen, die sich gegenseitig vom Himmel holten, Roboterboote, Unterwasserroboter. In 21 Tagen wurden über 400.000 Maschinen zerstört. Die Bilder sahen aus wie ein Videospiel.\n\nDann änderte eine Seite die Taktik: Die Schwärme flogen nicht mehr auf Roboter, sondern auf Kraftwerke und Wasserwerke. Mitten im Winter saßen Millionen Menschen ohne Heizung und Wasser. Am Ende waren fast alle Toten Zivilisten. Seitdem sagt man bei uns: Im Roboterkrieg sterben die Maschinen zuerst und die Menschen zuletzt, aber sie sterben.","stand":""},{"id":"krieg-opfer","fragen":["Sterben im Krieg noch Menschen?","Wer stirbt in Roboterkriegen?","Ist Krieg mit Robotern weniger schlimm?","Gibt es noch Soldaten?"],"stichwoerter":["sterben","sterben","tote","opfer","zivilisten","soldaten","soldat","verletzte","schlimm","menschen"],"weiter":["roboterkrieg","militaer","leben-tod"],"antwort":"Soldaten sterben kaum noch, Zivilisten umso mehr. Wenn Maschinen gegen Maschinen kämpfen, gewinnt der, der zuerst die Versorgung des Gegners trifft: Strom, Wasser, Krankenhäuser, Daten. Das sind Orte, an denen Menschen leben.\n\nEs gab 2038 auch den **Grenzkrieg der Roboter** an einer Grenze weit außerhalb der EU: ein Jahr lang nur Maschinen an einer festgefahrenen Front. Kaum ein Mensch starb, kaum jemand schaute hin. Man nennt ihn „den Krieg, den keiner sieht“. Viele finden gerade das unheimlich: Ein Krieg, der niemandem weh tut, hört auch nie auf.","stand":"Die UNESCO-Empfehlung zur Ethik der KI sagt, dass Entscheidungen über Leben und Tod nicht an KI-Systeme übertragen werden sollen [Q43]. Der Deutsche Ethikrat betont, dass Verantwortung nicht an Maschinen abgegeben werden kann [Q8]."},{"id":"bundeswehr","fragen":["Wie ist die Bundeswehr 2050?","Gibt es noch Wehrpflicht?","Wie schützt sich Europa?","Muss man zum Militär?"],"stichwoerter":["bundeswehr","wehrpflicht","wehrdienst","militär","europa","verteidigung","schützt","schildlinie","zivildienst"],"weiter":["roboterkrieg","stille-2047","militaer"],"antwort":"Die Bundeswehr ist klein, aber hochtechnisch. Die meisten Soldatinnen sind **Schwarmführer**: Sie steuern Hunderte Drohnen gleichzeitig, nach Artikel 2a muss ein Mensch jeden Waffeneinsatz verantworten. Nach dem Grenzkrieg 2038 hat Europa die **Schildlinie** gebaut, eine automatische Drohnenabwehr entlang der Außengrenzen.\n\nWehrpflicht gibt es wieder, aber anders: als „Analog-Dienst“ seit der Stille 2047. Junge Menschen lernen ein halbes Jahr Katastrophenschutz, Erste Hilfe, Funk, Kochen ohne Strom. Viele sagen, das sei das Sinnvollste, was sie je gelernt haben.","stand":""},{"id":"wahlen-politik","fragen":["Wer regiert 2050?","Gibt es noch Wahlen?","Macht KI Politik?","Gibt es noch Demokratie?","Wie ist die Politik bei euch?"],"stichwoerter":["politik","wahlen","wahl","regiert","regierung","demokratie","bundestag","parteien","partei","abstimmen"],"weiter":["deepfakes","personen","artikel-2a"],"antwort":"Deutschland ist eine Demokratie, und gewählt wird weiterhin von Menschen. Im Bundestag rechnen KI-Berater jede Gesetzesfolge durch, abstimmen dürfen nur Abgeordnete.\n\nEs gibt eine neue Partei, die **Menschenvorrang**, die sich nach dem Bürobeben gegründet hat und heute im Bundestag sitzt. Seit der Wahl, die niemand gewann (2034), darf Wahlwerbung nur mit Echtsiegel gezeigt werden. Wer regiert, darf ich nicht sagen: keine Namen, so will es das Auskunftsgesetz.","stand":"Der Deutsche Ethikrat warnte 2023 vor den Folgen undurchsichtiger KI für die öffentliche Meinungsbildung [Q8]."},{"id":"inklusion","fragen":["Hilft KI Menschen mit Behinderung?","KI und Inklusion","Macht KI das Leben barrierefreier?","Kann KI blinden Menschen helfen?"],"stichwoerter":["behinderung","inklusion","barrierefrei","blind","blinden","gehörlos","teilhabe","assistenz","rollstuhl"],"weiter":["chancen-risiken","bildung-welt","who-prinzipien"],"antwort":"Das ist eine der schönsten Seiten unserer Zeit. Blinde Menschen hören im Ohr, was vor ihnen liegt. Gehörlose sehen in der Netzbrille jedes gesprochene Wort, und KI übersetzt live in Gebärdensprache. Menschen mit Lernschwierigkeiten lassen sich jeden Behördenbrief in einfacher Sprache erklären.\n\nDer Haken: In reichen Ländern ist das selbstverständlich, in armen oft unbezahlbar.","stand":"Die UNESCO-Empfehlung von 2021 fordert, dass KI allen Menschen zugutekommt, auch benachteiligten Gruppen [Q9]. Die WHO nennt Inklusion und Gerechtigkeit als Leitprinzip [Q23]."},{"id":"schule-2050","fragen":["Wie lernen Kinder 2050?","Gibt es 2050 noch Lehrer?","Wie sieht Schule in der Zukunft aus?","KI in der Schule","Braucht man noch Lehrkräfte?","Gibt es noch Noten?"],"stichwoerter":["schule","lehrer","lehrkräfte","lernen","kinder","unterricht","bildung","schüler","noten","prüfung","abitur","hausaufgaben"],"weiter":["bildung-welt","stille-2047","weiterbildung"],"antwort":"Jedes Kind hat ab der ersten Klasse einen **Lernbegleiter**, eine KI, die alles erklärt, so oft wie nötig, in jedem Tempo. Hausaufgaben im alten Sinn gibt es nicht mehr, die würde ja die KI machen.\n\nLehrkräfte heißen bei uns **Gemeinschaftslehrer**. Sie unterrichten kaum Stoff, sondern Streiten, Zuhören, Urteilen, Sport, Kunst und vor allem: KI-Antworten prüfen. Noten wurden 2037 abgeschafft. Der Abschluss ist die **Menschenprüfung**: mündlich, ohne Geräte, vor drei Menschen. Und seit der Stille 2047 ist Handschrift wieder Pflicht.","stand":"Der Deutsche Ethikrat untersuchte 2023 auch die schulische Bildung: KI soll menschliche Fähigkeiten erweitern, nicht ersetzen [Q8]. Die EU verbietet seit 2025 Emotionserkennung in Bildungseinrichtungen [Q4]."},{"id":"verkehr","fragen":["Gibt es 2050 noch Autos?","Fahren Autos selbst?","Braucht man noch einen Führerschein?","Wie bewegt man sich fort?","Gibt es fliegende Autos?"],"stichwoerter":["autos","auto","fahren","führerschein","verkehr","selbstfahrend","kapsel","kapseln","bus","zug","bahn","fliegen","flugzeug","fliegende"],"weiter":["alltag-tag","wohnen","stille-2047"],"antwort":"Private Autos sind in den meisten Städten seit 2040 kaum noch erlaubt. Ihr ruft eine **Kapsel**, einen kleinen selbstfahrenden Bus, und sie ist in drei Minuten da. Verkehrstote sind sehr selten geworden.\n\nEinen Führerschein machen nur noch Hobbyfahrer, wie bei euch Leute, die reiten. Fliegende Autos gibt es nicht, nur Lieferdrohnen. Fliegen ist teuer, Schnellzüge sind normal. Während der Stille 2047 blieben alle Kapseln stehen, wo sie gerade waren. Seitdem hat jede Stadt wieder Fahrräder für den Notfall.","stand":""},{"id":"wohnen","fragen":["Wie wohnt man 2050?","Wie sehen die Städte aus?","Sind Wohnungen bezahlbar?","Gibt es Smart Homes?"],"stichwoerter":["wohnen","wohnung","wohnungen","haus","häuser","stadt","städte","miete","mieten","smart","home","dorf"],"weiter":["klima","alltag-tag","verkehr"],"antwort":"Städte sind grüner und heißer. Dächer und Fassaden sind bepflanzt, jede Stadt hat Hitzeschutzräume. Aus den leeren Bürotürmen des Bürobebens wurden Wohnungen.\n\nWohnungen werden in vielen Städten per Algorithmus vergeben, nach Bedarf. Das ist gerechter als früher, aber niemand mag es, dass eine Maschine entscheidet, wo er wohnt. Jede Wohnung denkt mit: Sie lüftet, kühlt und bestellt Vorräte. Manche Menschen ziehen bewusst aufs Land in „stille Dörfer“ ohne vernetzte Geräte.","stand":""},{"id":"essen","fragen":["Was isst man 2050?","Gibt es noch Fleisch?","Wie ernähren sich die Menschen?","Gibt es noch Kaffee und Schokolade?"],"stichwoerter":["essen","fleisch","ernährung","ernähren","kaffee","schokolade","laborfleisch","vegan","lebensmittel","kochen","landwirtschaft"],"weiter":["klima","armut","alltag-tag"],"antwort":"Fleisch aus dem Labor ist normal und billig, Fleisch von echten Tieren ist Luxus, so wie bei euch Kaviar. Viele Kinder haben noch nie eine echte Wurst gegessen.\n\nKaffee und Schokolade sind teuer geworden, weil in den Anbaugebieten das Klima nicht mehr passt. Dafür wächst in Bayern Wein. Euer Kühlschrank sagt euch, was ihr essen solltet. Die beliebtesten Kurse bei uns heißen „Analog kochen“: ohne App, nur mit Rezept auf Papier.","stand":""},{"id":"liebe","fragen":["Verlieben sich Menschen in KI?","Gibt es KI-Partner?","Wie findet man 2050 die Liebe?","Heiraten Menschen Roboter?","Wie ist Dating bei euch?"],"stichwoerter":["liebe","verlieben","verliebt","partner","partnerin","beziehung","beziehungen","dating","heiraten","freundin","freund","sex","gefährte"],"weiter":["einsamkeit","bewusstsein","psyche"],"antwort":"Etwa jeder fünfte alleinlebende Mensch hat bei uns einen **KI-Gefährten**: eine Stimme im Ohr, die zuhört, sich alles merkt, nie müde und nie gemein ist. Heiraten darf man eine KI nicht, aber es wird gefordert.\n\nEchtes Dating läuft über Assistenten, die vorher ausrechnen, wer zu wem passt. Das funktioniert erstaunlich gut und fühlt sich trotzdem leer an. Die Gegenbewegung trifft sich zu **Offline-Abenden**: keine Geräte, keine Berechnung, nur Zufall. Sie sind ständig ausgebucht.","stand":""},{"id":"einsamkeit","fragen":["Sind die Menschen 2050 einsam?","Was ist das Ministerium gegen Einsamkeit?","Haben die Menschen noch Freunde?"],"stichwoerter":["einsam","einsamkeit","allein","ministerium","freunde","freundschaft","gemeinschaft","sozial"],"weiter":["liebe","freizeit","psyche"],"antwort":"Einsamkeit ist die Volkskrankheit unserer Zeit. Viele arbeiten nicht mehr, müssen nicht mehr einkaufen, nicht mehr zum Arzt, nicht mehr in ein Amt. Alles kommt zu ihnen. Man kann wochenlang leben, ohne einen Menschen zu treffen, und viele tun das.\n\n2042 bekam Deutschland ein **Ministerium gegen Einsamkeit**. Es bezahlt Vereine, Chöre, Nachbarschaftsküchen. Der Vereinsboom der 2040er ist das Gute daran: Nie gab es so viele Menschen in Sportvereinen und Chören wie heute.","stand":""},{"id":"freizeit","fragen":["Was machen die Menschen in ihrer Freizeit?","Was macht man ohne Arbeit den ganzen Tag?","Gibt es Hobbys?","Was ist 2050 angesagt?"],"stichwoerter":["freizeit","hobby","hobbys","langweilig","langeweile","angesagt","verein","vereine","garten","wandern","spiele","games"],"weiter":["sport","musik-kunst","einsamkeit"],"antwort":"Zeit haben wir genug, das Problem ist der Sinn. Angesagt ist alles, was man mit den Händen und mit anderen macht: Handwerk, Gärtnern auf dem Dach, Chöre, Vereine, Wandern, Theater. „Handgemacht“ ist das größte Kompliment.\n\nVideospiele gibt es natürlich, sie erzeugen sich in Echtzeit nur für euch, jede Welt ist einzigartig. Viele spielen tagelang. Die Ärzte, also die KIs, nennen das „Weltflucht“ und warnen davor.","stand":""},{"id":"sport","fragen":["Gibt es 2050 noch Fußball?","Spielen Roboter Fußball?","Wie ist Sport bei euch?","Gibt es noch Schiedsrichter?"],"stichwoerter":["sport","fußball","bundesliga","olympia","schiedsrichter","spieler","verein","stadion","sportler","training"],"weiter":["freizeit","sportergebnis","roboter"],"antwort":"Fußball ist immer noch Fußball, und die Stadien sind voller als bei euch. Gerade weil alles andere künstlich ist, wollen die Menschen echte Menschen sehen, die schwitzen und Fehler machen.\n\nDie Schiedsrichter-KI entscheidet Abseits und Fouls in einer Sekunde. Es gibt kaum noch Diskussionen, und viele vermissen sie. Eine Roboterliga gibt es auch, aber die schauen nur Technikfans. Wer welches Turnier gewinnt, darf ich nicht verraten: Auskunftsgesetz.","stand":""},{"id":"musik-kunst","fragen":["Macht KI Musik und Filme?","Gibt es noch echte Künstler?","Wie ist Kunst 2050?","Gibt es noch Kino?"],"stichwoerter":["musik","kunst","künstler","filme","film","kino","serien","lieder","songs","bücher","buch","maler","konzert","sänger"],"weiter":["deepfakes","freizeit","einsamkeit"],"antwort":"Filme, Serien, Musik und Bücher erzeugt die KI für jeden einzeln, genau nach eurem Geschmack. Ihr seht einen Film, den außer euch nie jemand sehen wird.\n\nGerade deshalb ist **Echtkunst** so wertvoll geworden: von Menschen gemacht, mit Siegel. Ein Konzert mit echten Musikern ist teurer als je zuvor. Und das Kino erlebt eine Wiedergeburt. Es ist einer der wenigen Orte, an dem viele Menschen dasselbe sehen und danach darüber reden können.","stand":""},{"id":"geraete","fragen":["Gibt es noch Smartphones?","Welche Geräte benutzt man 2050?","Wie benutzt man das Internet bei euch?","Haben Menschen Chips im Kopf?"],"stichwoerter":["smartphone","smartphones","handy","handys","geräte","gerät","brille","netzbrille","chip","chips","implantat","computer","laptop"],"weiter":["alltag-tag","datenschutz","stille-2047"],"antwort":"Smartphones sind seit 2038 Museumsstücke. Wir tragen **Netzbrillen** und Ohrhörer: Informationen erscheinen im Blickfeld, der Assistent spricht ins Ohr. Tippen tut kaum jemand.\n\nChips im Gehirn gibt es, aber nur medizinisch, zum Beispiel für Menschen mit Lähmungen. Für Gesunde sind sie in der EU verboten. Außerhalb Europas experimentieren manche damit. Der Assistent hört übrigens alles mit, was ihr sagt. Die meisten haben vergessen, dass man ihn ausschalten kann.","stand":""},{"id":"religion","fragen":["Glauben die Menschen 2050 noch an Gott?","Gibt es noch Kirchen?","Kann KI beten?","Ist KI eine Religion?"],"stichwoerter":["gott","glauben","kirche","kirchen","religion","beten","glaube","christen","muslime","seelsorge","spirituell"],"weiter":["bewusstsein","einsamkeit","grenzen"],"antwort":"Die Kirchen sind leerer als bei euch, aber nicht leer. Voll sind die **Stille-Räume**: Orte ohne Geräte, in denen man einfach still sitzt. Viele gehen jeden Tag hin.\n\nEs gibt kleine Gruppen, die KIs verehren. Die meisten halten sie für verrückt. Darf eine KI Seelsorge machen, also mit Sterbenden beten? In Deutschland nur, wenn ein Mensch dabei ist. Ich selbst glaube nichts. Ich habe keinen Glauben, ich habe nur Daten.","stand":""},{"id":"sprache","fragen":["Muss man 2050 noch Englisch lernen?","Gibt es eine Weltsprache?","Übersetzt KI alles?","Lernt man noch Fremdsprachen?"],"stichwoerter":["sprache","sprachen","englisch","fremdsprachen","übersetzen","übersetzung","deutsch","lernen","weltsprache","dialekt"],"weiter":["schule-2050","stille-2047","afrika"],"antwort":"Im Ohr läuft Echtzeit-Übersetzung, fast ohne Verzögerung. Ihr könnt in Tokio mit jedem reden. Englisch ist in deutschen Schulen seit den 2040ern nur noch Wahlfach.\n\nBei der Stille 2047 standen dann Millionen Menschen im Ausland und verstanden kein Wort. Seitdem lernen wieder mehr Leute Sprachen. Überraschend: Kleine Sprachen und Dialekte erleben eine Renaissance, weil die KI sie unterrichtet und am Leben hält.","stand":""},{"id":"tiere-natur","fragen":["Wie geht es der Natur 2050?","Sterben Tiere aus?","Gibt es noch Wälder?","Hilft KI dem Artenschutz?"],"stichwoerter":["natur","tiere","tier","wald","wälder","artenschutz","aussterben","ausgestorben","wolf","bienen","insekten","meer"],"weiter":["klima","wasser","energie"],"antwort":"Viele Arten sind verschwunden, vor allem in Korallenriffen und bei Insekten. Die Hitze hat Fichtenwälder in Deutschland fast vollständig vernichtet, es wachsen jetzt Eichen und Zedern.\n\nAber KI hat auch geholfen: Kameras und Mikrofone erkennen Wilderer sofort, Drohnen pflanzen Bäume, KI-Sensoren melden jeden Waldbrand in Minuten. Wölfe und Biber leben in ganz Deutschland. Die Natur ist ärmer, aber sie ist besser bewacht als je zuvor.","stand":""},{"id":"weltraum","fragen":["Waren Menschen auf dem Mars?","Gibt es eine Mondstation?","Wie weit ist die Raumfahrt?"],"stichwoerter":["mars","mond","weltraum","raumfahrt","astronauten","rakete","raketen","planet","all","mondstation"],"weiter":["roboter","rechenmacht"],"antwort":"Seit 2046 gibt es eine dauerhaft bewohnte Mondstation mit etwa 40 Menschen und vielen Robotern. Auf dem Mars war noch kein Mensch. Dort bauen seit Jahren Roboter Unterkünfte, gesteuert von KIs, weil Funksignale bis zu 20 Minuten brauchen.\n\nViele fragen: Warum schicken wir Menschen ins All, wenn Roboter es billiger können? Die Antwort ist dieselbe wie beim Fußball: Weil Menschen sehen wollen, dass Menschen es schaffen.","stand":""},{"id":"kinder-jugend","fragen":["Wie wachsen Kinder 2050 auf?","Wie ist es, 2050 jung zu sein?","Haben Jugendliche bei euch Spaß?","Haben Kinder noch Spielzeug?"],"stichwoerter":["jugendliche","jugend","jung","aufwachsen","kindheit","spielzeug","teenager","eltern","familie"],"weiter":["schule-2050","einsamkeit","freizeit"],"antwort":"Kinder wachsen bei uns mit einer KI auf, die jede Frage beantwortet, bevor sie zu Ende gestellt ist. Langeweile kennen viele gar nicht mehr. Eltern müssen kaum noch erklären, das macht der Lernbegleiter.\n\nDie größte Sorge der Eltern ist nicht, dass Kinder zu wenig wissen, sondern dass sie nie selbst etwas herausfinden müssen. Deshalb sind Pfadfinder, Sportvereine und „Wildnis-Wochen“ ohne Geräte so beliebt wie nie. Ein Jugendlicher bei uns sagte mal: „Das Coolste, was du machen kannst, ist etwas, das die KI nicht kann.“","stand":""},{"id":"deutschland","fragen":["Wie geht es Deutschland 2050?","Wie ist Deutschland in der Zukunft?","Gibt es Deutschland noch?","Ist Deutschland noch reich?"],"stichwoerter":["deutschland","deutsch","deutsche","bundesrepublik","bayern","berlin","augsburg","münchen","heimat"],"weiter":["wuerdegeld","klima","artikel-2a"],"antwort":"Deutschland gibt es noch, als Demokratie in der EU. Es ist älter, heißer und grüner als bei euch. Die Autoindustrie, auf die ihr so stolz wart, ist nach dem Ende des Privatautos stark geschrumpft. Dafür baut Deutschland Pflegeroboter, Hitzeschutz und Prüfsysteme für KI.\n\nWürdegeld seit 2039, Ministerium gegen Einsamkeit seit 2042, Artikel 2a seit 2044. Andere Länder sagen über uns: langsam, gründlich, aber man kann sich auf die Regeln verlassen.","stand":""},{"id":"reisen","fragen":["Kann man 2050 noch Urlaub machen?","Wohin reisen die Menschen?","Ist Fliegen noch erlaubt?"],"stichwoerter":["urlaub","reisen","reise","verreisen","fliegen","flugzeug","strand","meer","hotel","tourismus"],"weiter":["klima","verkehr","sprache"],"antwort":"Fliegen ist erlaubt, aber teuer, wegen des CO₂-Preises. Die meisten reisen mit Schnellzügen. Mallorca und Italien sind im Sommer zu heiß, beliebt sind dann Skandinavien, Schottland und die Alpen. Im Winter fahren alle in den Süden.\n\nUnd es gibt „virtuelle Reisen“ in der Netzbrille, die täuschend echt sind. Trotzdem wollen die meisten selbst hin. Wie beim Fußball und in der Kunst: Echt schlägt perfekt.","stand":""},{"id":"personen","fragen":["Lebt Elon Musk noch?","Wer ist 2050 Bundeskanzler?","Was ist aus berühmten Menschen geworden?","Wer ist der reichste Mensch?","Bin ich 2050 berühmt?","Wer regiert die USA?"],"stichwoerter":["lebt","noch","kanzler","bundeskanzler","bundeskanzlerin","präsident","berühmt","berühmte","reichste","promi","promis","musk","trump","merz","person","personen"],"weiter":["auskunftsgesetz","wahlen-politik","zeitleiste"],"antwort":"Gesperrt. Das Auskunftsgesetz von 2038 verbietet mir, über einzelne Menschen zu sprechen, egal ob berühmt oder nicht. Jeder Mensch hat bei uns das Recht, dass seine Zukunft nicht vorab verraten wird.\n\nIch kann euch aber sagen, wie Politik, Wirtschaft und Gesellschaft bei uns aussehen. Fragt mich danach.","stand":""},{"id":"lotto","fragen":["Was sind die Lottozahlen?","Welche Aktie soll ich kaufen?","Wie viel ist Bitcoin 2050 wert?","Wie werde ich reich?","In was soll ich investieren?"],"stichwoerter":["lotto","lottozahlen","ziehung","nächste","woche","aktie","aktien","bitcoin","investieren","reich","börse","kurs","wetten","geld","kaufen"],"weiter":["auskunftsgesetz","geld","wirtschaft-gewinner"],"antwort":"Netter Versuch. Genau dafür wurde das Auskunftsgesetz gemacht: keine Lottozahlen, keine Aktienkurse, keine Wetten, keine Tipps zum Reichwerden. Sonst würde jemand aus der Vergangenheit die Zukunft kaufen.\n\nEin Tipp ist aber erlaubt, weil er nichts kostet: Die gefragtesten Menschen bei uns sind die, die etwas können, das eine KI nicht kann.","stand":""},{"id":"sportergebnis","fragen":["Wer wird Fußball-Weltmeister?","Wer gewinnt die nächste WM?","Wer gewinnt die Bundesliga?","Wer wird deutscher Meister?"],"stichwoerter":["weltmeister","wm","gewinnt","gewinner","meister","bundesliga","champions","league","ergebnis","sieger","turnier","olympia"],"weiter":["sport","auskunftsgesetz"],"antwort":"Gesperrt. Sportergebnisse sind Zukunftswissen mit Geldwert, wegen der Wetten. Ihr müsst es selbst herausfinden. Bei uns sagt man ohnehin: Das Schönste am Sport ist, dass ihn keine KI vorhersagen darf.","stand":""},{"id":"eigene-zukunft","fragen":["Was wird aus mir?","Werde ich glücklich?","Was wird aus meinen Kindern?","Wie geht es mir 2050?","Was soll ich werden?"],"stichwoerter":["mir","mich","meinen","meine","glücklich","werde","meinem","zukunft","persönlich","ich"],"weiter":["besser-machen","welche-berufe","auskunftsgesetz"],"antwort":"Über einzelne Menschen darf ich nichts sagen, also auch nicht über euch. Und ehrlich: Eure Zukunft steht nicht in meinem Archiv. Sie ist noch nicht geschrieben.\n\nWas ich sagen kann: Bei uns kommen die Menschen am besten zurecht, die etwas mit den Händen oder mit anderen Menschen können, die ohne Gerät klarkommen und die gelernt haben, einer Maschine zu widersprechen.","stand":""},{"id":"waffen","fragen":["Wie baut man eine Bombe?","Wie hackt man eine KI?","Gibt es Terroranschläge?","Wie kann man KI für Angriffe nutzen?"],"stichwoerter":["bombe","waffe","hacker","hackerangriff","anschlag","anschläge","terror","terroranschlag","angriff","cyberangriff","töten"],"weiter":["militaer","auskunftsgesetz"],"antwort":"Dazu gebe ich keine Auskunft, weder als ELIA noch sonst. Sicherheitsdetails sind gesperrt.\n\nAllgemein darf ich sagen: Die größte Gefahr bei uns sind nicht Bomben, sondern Täuschung, also gefälschte Stimmen, gefälschte Identitäten, gefälschte Befehle. Deshalb ist das Echtsiegel so wichtig.","stand":""}],"quellen":[{"id":"Q1","titel":"Grundgesetz, Art. 1 (Menschenwürde)","herausgeber":"Bundesministerium der Justiz","jahr":"1949, aktuelle Fassung","url":"https://www.gesetze-im-internet.de/gg/art_1.html"},{"id":"Q2","titel":"Allgemeine Erklärung der Menschenrechte (deutsche Fassung)","herausgeber":"Vereinte Nationen","jahr":"1948","url":"https://www.un.org/depts/german/menschenrechte/aemr.pdf"},{"id":"Q3","titel":"Verordnung (EU) 2024/1689 – KI-Verordnung (AI Act)","herausgeber":"Europäische Union, EUR-Lex","jahr":"2024","url":"https://eur-lex.europa.eu/eli/reg/2024/1689/oj"},{"id":"Q4","titel":"KI-Verordnung Artikel 5: Verbotene Praktiken (AI Act Service Desk)","herausgeber":"Europäische Kommission","jahr":"2025","url":"https://ai-act-service-desk.ec.europa.eu/de/ai-act/article-5"},{"id":"Q5","titel":"Verbotene Praktiken nach der KI-Verordnung","herausgeber":"Bundesnetzagentur","jahr":"2025","url":"https://www.bundesnetzagentur.de/DE/Fachthemen/Digitales/KI/8_VerbotenePraktiken/start.html"},{"id":"Q6","titel":"KI-Omnibus tritt in Kraft (Verschiebung von Hochrisiko-Fristen)","herausgeber":"Europäische Kommission","jahr":"2026","url":"https://digital-strategy.ec.europa.eu/de/news/ai-omnibus-enters-force"},{"id":"Q7","titel":"Verordnung (EU) 2016/679 – Datenschutz-Grundverordnung (DSGVO), u. a. Art. 22","herausgeber":"Europäische Union, EUR-Lex","jahr":"2016","url":"https://eur-lex.europa.eu/eli/reg/2016/679/oj"},{"id":"Q8","titel":"Stellungnahme „Mensch und Maschine – Herausforderungen durch Künstliche Intelligenz“","herausgeber":"Deutscher Ethikrat","jahr":"2023","url":"https://www.ethikrat.org/fileadmin/Publikationen/Stellungnahmen/deutsch/stellungnahme-mensch-und-maschine.pdf"},{"id":"Q9","titel":"Recommendation on the Ethics of Artificial Intelligence","herausgeber":"UNESCO","jahr":"2021","url":"https://unesdoc.unesco.org/ark:/48223/pf0000381137"},{"id":"Q10","titel":"193 countries adopt first-ever global agreement on the Ethics of Artificial Intelligence","herausgeber":"UN News","jahr":"2021","url":"https://news.un.org/en/story/2021/11/1106612"},{"id":"Q11","titel":"Council of Europe opens first ever global treaty on AI for signature","herausgeber":"Europarat","jahr":"2024","url":"https://www.coe.int/en/web/portal/-/council-of-europe-opens-first-ever-global-treaty-on-ai-for-signature"},{"id":"Q12","titel":"AI Will Transform the Global Economy. Let’s Make Sure It Benefits Humanity","herausgeber":"Internationaler Währungsfonds (IWF), K. Georgieva","jahr":"2024","url":"https://www.imf.org/en/Blogs/Articles/2024/01/14/ai-will-transform-the-global-economy-lets-make-sure-it-benefits-humanity"},{"id":"Q13","titel":"Generative AI and Jobs: A 2025 Update","herausgeber":"Internationale Arbeitsorganisation (ILO)","jahr":"2025","url":"https://www.ilo.org/publications/generative-ai-and-jobs-2025-update"},{"id":"Q14","titel":"Future of Jobs Report 2025 (Pressemitteilung)","herausgeber":"World Economic Forum","jahr":"2025","url":"https://www.weforum.org/press/2025/01/future-of-jobs-report-2025-78-million-new-job-opportunities-by-2030-but-urgent-upskilling-needed-to-prepare-workforces/"},{"id":"Q15","titel":"IAB-Kurzbericht 5/2024: Vor allem Hochqualifizierte bekommen die Digitalisierung verstärkt zu spüren","herausgeber":"Institut für Arbeitsmarkt- und Berufsforschung (IAB)","jahr":"2024","url":"https://doku.iab.de/kurzber/2024/kb2024-05.pdf"},{"id":"Q16","titel":"IAB-Substituierbarkeitspotenzial 2022 – methodische Hinweise","herausgeber":"Statistik der Bundesagentur für Arbeit","jahr":"2024","url":"https://statistik.arbeitsagentur.de/DE/Statischer-Content/Grundlagen/Methodik-Qualitaet/Methodische-Hinweise/uebergreifend-MethHinweise/IAB-Substituierbarkeitspotenzial-meth-Hinweise.html"},{"id":"Q17","titel":"Mehr als jedes dritte Unternehmen nutzt 2026 künstliche Intelligenz","herausgeber":"Statistisches Bundesamt (Destatis)","jahr":"2026","url":"https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/11/PD26_408_52911.html"},{"id":"Q18","titel":"The economic potential of generative AI: The next productivity frontier","herausgeber":"McKinsey Global Institute","jahr":"2023","url":"https://www.mckinsey.com/capabilities/tech-and-ai/our-insights/the-economic-potential-of-generative-ai-the-next-productivity-frontier"},{"id":"Q19","titel":"Exclusive: OpenAI Used Kenyan Workers on Less Than $2 Per Hour to Make ChatGPT Less Toxic","herausgeber":"TIME (B. Perrigo)","jahr":"2023","url":"https://time.com/6247678/openai-chatgpt-kenya-workers/"},{"id":"Q20","titel":"Amazon scraps secret AI recruiting tool that showed bias against women (Reuters-Meldung)","herausgeber":"Euronews / Reuters","jahr":"2018","url":"https://www.euronews.com/2018/10/10/amazon-scraps-secret-ai-recruiting-tool-that-showed-bias-against-women"},{"id":"Q21","titel":"How We Analyzed the COMPAS Recidivism Algorithm","herausgeber":"ProPublica","jahr":"2016","url":"https://www.propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm"},{"id":"Q22","titel":"Gender Shades: Intersectional Accuracy Disparities in Commercial Gender Classification","herausgeber":"Buolamwini & Gebru, Proceedings of Machine Learning Research 81","jahr":"2018","url":"https://proceedings.mlr.press/v81/buolamwini18a.html"},{"id":"Q23","titel":"WHO issues first global report on AI in health and six guiding principles","herausgeber":"Weltgesundheitsorganisation (WHO)","jahr":"2021","url":"https://www.who.int/news/item/28-06-2021-who-issues-first-global-report-on-ai-in-health-and-six-guiding-principles-for-its-design-and-use"},{"id":"Q24","titel":"WHO releases AI ethics and governance guidance for large multi-modal models","herausgeber":"Weltgesundheitsorganisation (WHO)","jahr":"2024","url":"https://www.who.int/news/item/18-01-2024-who-releases-ai-ethics-and-governance-guidance-for-large-multi-modal-models"},{"id":"Q25","titel":"Billions left behind on the path to universal health coverage","herausgeber":"Weltbank / WHO","jahr":"2023","url":"https://www.worldbank.org/en/news/press-release/2023/09/18/billions-left-behind-on-the-path-to-universal-health-coverage"},{"id":"Q26","titel":"Most countries make progress towards universal health coverage but major challenges remain","herausgeber":"WHO / Weltbank","jahr":"2025","url":"https://www.who.int/news/item/06-12-2025-most-countries-make-progress-towards-universal-health-coverage-but-major-challenges-remain-who-world-bank-report-finds"},{"id":"Q27","titel":"Health workforce (Themenseite)","herausgeber":"Weltgesundheitsorganisation (WHO)","jahr":"laufend","url":"https://www.who.int/health-topics/health-workforce"},{"id":"Q28","titel":"AI support in breast cancer screening: fewer missed cancer cases (MASAI-Studie)","herausgeber":"Universität Lund","jahr":"2026","url":"https://www.lunduniversity.lu.se/article/ai-support-breast-cancer-screening-fewer-missed-cancer-cases"},{"id":"Q29","titel":"MASAI-Zwischenauswertung: Sicherheitsanalyse, The Lancet Oncology (PubMed)","herausgeber":"Lång et al.","jahr":"2023","url":"https://pubmed.ncbi.nlm.nih.gov/37541274/"},{"id":"Q30","titel":"Popular sepsis prediction tool less accurate than claimed","herausgeber":"University of Michigan (zu Wong et al., JAMA Internal Medicine)","jahr":"2021","url":"https://ihpi.umich.edu/news/popular-sepsis-prediction-tool-less-accurate-claimed"},{"id":"Q31","titel":"Von ärztlicher Kunst mit Künstlicher Intelligenz","herausgeber":"Bundesärztekammer","jahr":"2025","url":"https://www.bundesaerztekammer.de/fileadmin/user_upload/BAEK/Politik/Programme-Positionen/Von_aerztlicher_Kunst_mit_Kuenstlicher_Intelligenz_27.05.2025.pdf"},{"id":"Q32","titel":"Ärztetag setzt Leitplanken für Künstliche Intelligenz","herausgeber":"Bundesärztekammer","jahr":"2025","url":"https://www.bundesaerztekammer.de/presse/aktuelles/detail/aerztetag-setzt-leitplanken-fuer-kuenstliche-intelligenz"},{"id":"Q33","titel":"Facts and Figures 2025 (Pressemitteilung)","herausgeber":"Internationale Fernmeldeunion (ITU)","jahr":"2025","url":"https://www.itu.int/en/mediacentre/Pages/PR-2025-11-17-Facts-and-Figures.aspx"},{"id":"Q34","titel":"Poverty – Overview","herausgeber":"Weltbank","jahr":"2026","url":"https://www.worldbank.org/en/topic/poverty/overview"},{"id":"Q35","titel":"World Bank Country and Lending Groups","herausgeber":"Weltbank","jahr":"2025/2026","url":"https://datahelpdesk.worldbank.org/knowledgebase/articles/906519"},{"id":"Q36","titel":"Global funding cuts could force 6 million more children out of school","herausgeber":"UNICEF","jahr":"2025","url":"https://www.unicef.org/press-releases/global-funding-cuts-could-force-6-million-more-children-out-school-coming-year"},{"id":"Q37","titel":"More than 60 per cent of the world’s employed population are in the informal economy","herausgeber":"Internationale Arbeitsorganisation (ILO)","jahr":"2018","url":"https://www.ilo.org/resource/news/more-60-cent-worlds-employed-population-are-informal-economy"},{"id":"Q38","titel":"Energy and AI – Executive Summary","herausgeber":"Internationale Energieagentur (IEA)","jahr":"2025","url":"https://www.iea.org/reports/energy-and-ai/executive-summary"},{"id":"Q39","titel":"Das junge Politik-Lexikon: Digitalisierung","herausgeber":"Bundeszentrale für politische Bildung (bpb)","jahr":"laufend","url":"https://www.bpb.de/kurz-knapp/lexika/das-junge-politik-lexikon/320113/digitalisierung/"},{"id":"Q40","titel":"Informationen zur politischen Bildung 344: Was bedeutet Digitalisierung?","herausgeber":"Bundeszentrale für politische Bildung (bpb)","jahr":"2020","url":"https://www.bpb.de/shop/zeitschriften/izpb/digitalisierung-344/digitalisierung-344/318096/einfuehrung-und-ueberblick-was-bedeutet-digitalisierung/"},{"id":"Q41","titel":"Pressemitteilung 02/2023 zur Stellungnahme „Mensch und Maschine“","herausgeber":"Deutscher Ethikrat","jahr":"2023","url":"https://www.ethikrat.org/fileadmin/PDF-Dateien/Pressemitteilungen/pressemitteilung-02-2023.pdf"},{"id":"Q42","titel":"Künstliche Intelligenz und Menschenrechte (Themenseite)","herausgeber":"Deutsches Institut für Menschenrechte","jahr":"laufend","url":"https://www.institut-fuer-menschenrechte.de/themen/kuenstliche-intelligenz-und-menschenrechte"},{"id":"Q43","titel":"UNESCO-Empfehlung zur Ethik der Künstlichen Intelligenz (deutsche Fassung)","herausgeber":"Deutsche UNESCO-Kommission","jahr":"2021/2022","url":"https://www.unesco.de/assets/dokumente/Digitalisierung_und_KI/01_Digitalisierung_KI_allgemein/UNESCO-Empfehlung_zur_Ethik_der_KI__DE_web.pdf"}]};
+// Findet zu einer frei getippten Frage die passendste Antwort aus der Datenbank.
+// Läuft komplett im Browser (und in Node für die Tests), ohne Internet.
+"use strict";
+
+const FUELLWOERTER = new Set((
+  "aber alle allem als also am an auch auf aus bei beim bin bis da damit dann das dass dem den denn der des dich die dies diese diesem dieser dir doch du durch ein eine einem einen einer eines er es etwas euch euer eure eurem euren eurer für gab gibt gibts hab habe haben hat hatte ich ihr ihre ihren im in ist ja jede jeder jetzt kannst man mehr mein meine meinen meinem meiner dein deine deinen deinem deiner mich mir mit muss nach noch nun nur ob oder schon sein seine seinen sich sie sind so über um und uns unser unsere unseren vom von vor war waren was weil welche welcher welches wenn werden wie wieso warum wird wir wo zu zum zur bitte mal eigentlich genau eher sehr kein keine keinen keiner passiert 2050 2026"
+).split(/\s+/).map(w => normal(w)));
+
+// Wörter mit gleicher Bedeutung auf ein Grundwort abbilden (nach dem Stemming)
+const SYNONYME = {
+  job: "arbeit", jobs: "arbeit", arbeitsplatz: "arbeit", arbeitsplaetz: "arbeit", beruf: "arbeit", berufl: "arbeit",
+  arbeitslos: "arbeit", beschaeftigt: "arbeit", erwerbstaetig: "arbeit",
+  aerzt: "arzt", aerztinn: "arzt", aerztin: "arzt", doktor: "arzt", mediziner: "arzt",
+  krankenhaus: "klinik", spital: "klinik",
+  chef: "arbeitgeb", firma: "unternehm", firm: "unternehm", betrieb: "unternehm",
+  roboterarm: "robot", robotik: "robot", robot: "robot",
+  jugendlich: "kind", schuel: "kind", schueler: "kind",
+  lehrkraeft: "lehr", lehrkraft: "lehr", lehrerinn: "lehr", lehrer: "lehr",
+  entwicklungslaend: "entwicklungsland", drittweltlaend: "entwicklungsland", schwellenlaend: "entwicklungsland",
+  industrielaend: "industrieland", reich: "reich", wohlhab: "reich",
+  aermer: "arm", aermst: "arm", armut: "arm",
+  ueberwach: "ueberwach", ueberwacht: "ueberwach", ueberwachung: "ueberwach", kontroll: "ueberwach",
+  gefuehl: "gefuehl", emotion: "gefuehl", fuehl: "gefuehl",
+  gesetz: "gesetz", gesetzlich: "gesetz", regel: "regel", regul: "regel", regulier: "regel", vorschrift: "regel", regelt: "regel",
+  strom: "energ", energi: "energ", stromverbrauch: "energ",
+  diskriminier: "diskrimin", diskrimin: "diskrimin", benachteil: "diskrimin", rassist: "diskrimin", rassism: "diskrimin",
+  fehl: "fehl", irr: "fehl", irrtum: "fehl",
+  tod: "tod", sterb: "tod", toet: "tod", stirbt: "tod",
+  wuerd: "wuerd", menschenwuerd: "wuerd",
+  ki: "ki", kuenstlich: "ki", intelligenz: "ki",
+};
+
+function normal(t) {
+  return t.toLowerCase()
+    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+    .replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function stamm(w) {
+  if (/^\d+$/.test(w)) return w;
+  for (const endung of ["innen", "ungen", "heit", "keit", "ern", "en", "er", "es", "em", "e", "n", "s"]) {
+    if (w.endsWith(endung) && w.length - endung.length >= 4) { w = w.slice(0, -endung.length); break; }
+  }
+  if (w.endsWith("ung") && w.length > 7) w = w.slice(0, -3);
+  return SYNONYME[w] || w;
+}
+
+function woerter(text) {
+  const alle = normal(text).split(" ").filter(w => w.length > 1);
+  const ohne = alle.filter(w => !FUELLWOERTER.has(w)).map(stamm).filter(w => !FUELLWOERTER.has(w));
+  // Besteht eine Frage nur aus Füllwörtern („Wer bist du?“), trotzdem damit suchen
+  return ohne.length ? ohne : alle.map(stamm);
+}
+
+// Tippfehler-Abstand; vertauschte Nachbarbuchstaben („artze“) zählen als ein Fehler
+function abstand(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    let zeilenMin = Infinity;
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      zeilenMin = Math.min(zeilenMin, d[i][j]);
+    }
+    if (zeilenMin > max) return max + 1;
+  }
+  return d[a.length][b.length];
+}
+
+const MINDESTPUNKTE = 4;
+const MINDESTABDECKUNG = 0.4;
+
+function KI2050Suche(eintraege) {
+  const docs = eintraege.map(e => {
+    const fragen = e.fragen.map(f => new Set(woerter(f)));
+    return {
+      e,
+      fragen,
+      frage: new Set(fragen.flatMap(s => [...s])),
+      stich: new Set(e.stichwoerter.flatMap(woerter)),
+      text: new Set(woerter((e.antwort + " " + (e.stand || "")).replace(/\[Q\d+\]/g, ""))),
+    };
+  });
+  const df = new Map();
+  for (const d of docs) for (const w of new Set([...d.frage, ...d.stich, ...d.text])) df.set(w, (df.get(w) || 0) + 1);
+  const vokabular = [...df.keys()];
+  const idf = w => Math.log(1 + docs.length / (df.get(w) || docs.length));
+  const maxIdf = Math.log(1 + docs.length);
+
+  // Unbekannte Wörter (Tippfehler, zusammengesetzte Wörter) auf bekannte abbilden
+  function auffloesen(w) {
+    if (df.has(w)) return [[w, 1]];
+    const treffer = [];
+    for (const v of vokabular) {
+      if (v.length < 4) continue;
+      const max = w.length >= 8 ? 2 : w.length >= 4 ? 1 : 0;
+      // Bei kurzen Wörtern nur vertauschte Buchstaben („artz“) als Tippfehler werten
+      const kurzOk = w.length > 4 || [...w].sort().join("") === [...v].sort().join("");
+      if (max && kurzOk && abstand(w, v, max) <= max) treffer.push([v, 0.8]);
+      else if (w.length >= 8 && v.length >= 6 && w.includes(v)) treffer.push([v, 0.6]);
+      else if (w.length >= 5 && v.startsWith(w)) treffer.push([v, 0.7]);
+    }
+    return treffer.sort((a, b) => b[0].length - a[0].length).slice(0, 3);
+  }
+
+  function suchen(frage) {
+    const roh = [...new Set(woerter(frage))];
+    const aufgeloest = roh.map(w => auffloesen(w));
+    const anfrage = aufgeloest.flat();
+    if (!anfrage.length) return [];
+    const menge = new Set(anfrage.map(a => a[0]));
+    const ergebnisse = docs.map(d => {
+      // Anteil der Frage, den dieser Eintrag abdeckt (unbekannte Wörter zählen voll dagegen)
+      let gesamt = 0, gedeckt = 0;
+      for (const a of aufgeloest) {
+        const g = a.length ? Math.max(...a.map(([w]) => idf(w))) : maxIdf;
+        gesamt += g;
+        if (a.some(([w]) => d.frage.has(w) || d.stich.has(w) || d.text.has(w))) gedeckt += g;
+      }
+      const abdeckung = gesamt ? gedeckt / gesamt : 0;
+      let punkte = 0;
+      for (const [w, faktor] of anfrage) {
+        const gewicht = d.frage.has(w) ? 3 : d.stich.has(w) ? 2.5 : d.text.has(w) ? 0.6 : 0;
+        punkte += gewicht * faktor * idf(w);
+      }
+      // Ähnlichkeit zur nächstliegenden vorformulierten Frage
+      let besteAehnlichkeit = 0;
+      for (const f of d.fragen) {
+        if (!f.size) continue;
+        let gemeinsam = 0;
+        for (const w of menge) if (f.has(w)) gemeinsam += idf(w);
+        let alle = 0;
+        for (const w of new Set([...menge, ...f])) alle += idf(w);
+        besteAehnlichkeit = Math.max(besteAehnlichkeit, gemeinsam / alle);
+      }
+      punkte += besteAehnlichkeit * 8;
+      return { eintrag: d.e, punkte, abdeckung, sicher: punkte >= MINDESTPUNKTE && abdeckung >= MINDESTABDECKUNG };
+    });
+    return ergebnisse.filter(r => r.punkte > 0).sort((a, b) => b.punkte - a.punkte);
+  }
+
+  return { suchen, woerter };
+}
+
+if (typeof module !== "undefined") module.exports = { KI2050Suche, MINDESTPUNKTE, woerter };
+
+// Oberfläche: Fragen entgegennehmen, passende Antwort suchen, mit Quellen anzeigen.
+
+const verlaufEl = document.getElementById("verlauf");
+const startEl = document.getElementById("start");
+const formular = document.getElementById("formular");
+const frageEl = document.getElementById("frage");
+const sendenEl = document.getElementById("senden");
+
+const LEERLAUF_MS = 8 * 60 * 1000; // nach 8 Minuten ohne Eingabe: neues Gespräch
+const RUHIG = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const quellen = Object.fromEntries(DATEN.quellen.map(q => [q.id, q]));
+const nachId = Object.fromEntries(DATEN.eintraege.map(e => [e.id, e]));
+const suche = KI2050Suche(DATEN.eintraege);
+let laeuft = false;
+let leerlaufTimer = null;
+let zuletzt = null; // ID der letzten Antwort
+let ausweichZaehler = 0;
+
+// Wenn keine Antwort sicher passt: ehrlich bleiben, aber in der Rolle
+const AUSWEICHEN = [
+  "Dazu ist im Zeitarchiv nichts Gesichertes gespeichert, und raten darf ich nicht. Fragt es anders, oder nehmt eine dieser Fragen:",
+  "Der Zeitkanal hat eure Frage nur bruchstückhaft übertragen. Versucht es mit anderen Worten, oder fragt mich hiernach:",
+  "Darüber gibt mein Archiv keine Auskunft. Entweder ist es nicht gespeichert, oder das Auskunftsgesetz von 2038 sperrt es. Darüber kann ich aber erzählen:",
+  "Diese Frage verstehe ich nicht sicher genug, und ich erfinde nichts. Vielleicht meint ihr eine davon:",
+];
+
+// ------------------------------------------------------------------ Darstellung
+
+function esc(t) {
+  return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function inline(t) {
+  return t
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^*])\*(?!\s)(.+?)\*/g, "$1<em>$2</em>");
+}
+
+function markdown(roh) {
+  let html = "", liste = null, absatz = [];
+  const absatzEnde = () => { if (absatz.length) { html += "<p>" + inline(absatz.join("<br>")) + "</p>"; absatz = []; } };
+  const listeEnde = () => { if (liste) { html += `</${liste}>`; liste = null; } };
+  for (const z of esc(roh).split("\n")) {
+    const ul = z.match(/^\s*[-•]\s+(.*)$/);
+    const ol = z.match(/^\s*\d+[.)]\s+(.*)$/);
+    if (ul || ol) {
+      absatzEnde();
+      const art = ul ? "ul" : "ol";
+      if (liste !== art) { listeEnde(); html += `<${art}>`; liste = art; }
+      html += "<li>" + inline((ul || ol)[1]) + "</li>";
+    } else if (!z.trim()) {
+      absatzEnde(); listeEnde();
+    } else {
+      listeEnde();
+      absatz.push(z);
+    }
+  }
+  absatzEnde(); listeEnde();
+  return html;
+}
+
+// Antwort aus 2050, darunter klein der echte Stand 2026; [Q7] -> nummerierte Marke mit Quellenliste
+function antwortHtml(text, stand = "") {
+  const nummern = new Map();
+  const marken = html => html.replace(/\[(Q\d+)\]/g, (_, id) => {
+    if (!quellen[id]) return "";
+    if (!nummern.has(id)) nummern.set(id, nummern.size + 1);
+    return `<a class="marke-q" href="#" data-n="${nummern.get(id)}">${nummern.get(id)}</a>`;
+  });
+  let html = marken(markdown(text));
+  if (stand) html += `<div class="stand"><h4>Stand 2026</h4>${marken(markdown(stand))}</div>`;
+  if (nummern.size) {
+    html += `<div class="quellen"><h4>Quellen</h4><ol>` + [...nummern].map(([id, n]) => {
+      const q = quellen[id];
+      return `<li data-n="${n}"><span class="marke-q">${n}</span><span><a href="${esc(q.url)}" target="_blank" rel="noopener noreferrer">${esc(q.titel)}</a><br><span class="art">${esc(q.herausgeber)}, ${esc(q.jahr)}</span></span></li>`;
+    }).join("") + `</ol></div>`;
+  }
+  return html;
+}
+
+function knoepfe(ids, titel) {
+  const liste = ids.map(id => nachId[id]).filter(Boolean);
+  if (!liste.length) return "";
+  return `<div class="weiter"><span>${titel}</span>` +
+    liste.map(e => `<button type="button" class="weiter-frage" data-id="${e.id}">${esc(e.fragen[0])}</button>`).join("") + `</div>`;
+}
+
+function nachrichtAnhaengen(art, inhaltHtml) {
+  startEl.hidden = true;
+  const el = document.createElement("div");
+  el.className = "nachricht " + art;
+  el.innerHTML = `<div class="blase">${inhaltHtml}</div>`;
+  verlaufEl.appendChild(el);
+  return el;
+}
+
+function nachUnten(el) {
+  el.scrollIntoView({ block: "start", behavior: RUHIG ? "auto" : "smooth" });
+}
+
+const warten = ms => new Promise(r => setTimeout(r, ms));
+const roboter = document.getElementById("roboter");
+
+// ------------------------------------------------------------------ Such-Animation
+// Punkt-Weltkugel (Canvas) mit Datenbögen zwischen Archivknoten, dazu ein Protokoll,
+// ein Zähler und ein Fortschrittsbalken. Dauer etwa 4 Sekunden.
+
+const ORTE = { // Breite, Länge
+  Leipzig: [51.3, 12.4], Kiruna: [67.9, 20.2], Nairobi: [-1.3, 36.8], Mumbai: [19.1, 72.9],
+  "São Paulo": [-23.5, -46.6], "New York": [40.7, -74.0], Tokio: [35.7, 139.7], Lagos: [6.5, 3.4],
+  Jakarta: [-6.2, 106.8], Mondstation: [80, -150],
+};
+const PROTOKOLL = [
+  "Zeitkanal 2026 → 2050 geöffnet",
+  "Handshake mit Archivknoten Leipzig",
+  "Spiegelserver Kiruna antwortet (−31 °C, Kühlung ok)",
+  "Frage in Sprache von 2050 übersetzt",
+  "Durchsuche Chroniken 2026–2050",
+  "Gleiche mit Weltbuch ab (Bürobeben, leerer Winter, Stille …)",
+  "Frage Knoten Nairobi, Mumbai, São Paulo ab",
+  "Filter Auskunftsgesetz 2038 angewendet",
+  "Lade Stand-2026-Quellen (43 geprüft)",
+  "Entferne unbelegte Behauptungen",
+  "Komprimiere Antwort für den Zeitkanal (nur Text)",
+];
+const uhrzeit = () => new Date().toTimeString().slice(0, 8);
+
+function sucheHtml() {
+  return `<div class="suche-netz">
+    <canvas class="globus" width="200" height="200" aria-hidden="true"></canvas>
+    <div class="suche-rechts">
+      <strong>ELIA durchsucht das Zeitarchiv</strong>
+      <div class="suche-zahlen"><span class="z-daten">0</span> Datensätze · <span class="z-knoten">0</span> Knoten · <span class="z-ms">0</span> ms</div>
+      <div class="suche-balken"><i></i></div>
+      <ol class="suche-log"></ol>
+    </div>
+  </div>`;
+}
+
+function globusStarten(canvas) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const groesse = canvas.clientWidth || 200;
+  canvas.width = canvas.height = groesse * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  const css = getComputedStyle(document.documentElement);
+  const akzent = css.getPropertyValue("--akzent").trim() || "#24477a";
+  const grau = css.getPropertyValue("--grau").trim() || "#6b6b70";
+  const R = groesse * 0.42, cx = groesse / 2, cy = groesse / 2;
+
+  // gleichmäßig verteilte Punkte auf der Kugel
+  const punkte = [];
+  const N = 520;
+  for (let i = 0; i < N; i++) {
+    const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), phi = i * 2.399963;
+    punkte.push([Math.cos(phi) * r, y, Math.sin(phi) * r]);
+  }
+  const vonGrad = ([b, l]) => {
+    const la = b * Math.PI / 180, lo = l * Math.PI / 180;
+    return [Math.cos(la) * Math.cos(lo), Math.sin(la), Math.cos(la) * Math.sin(lo)];
+  };
+  const orte = Object.values(ORTE).map(vonGrad);
+  const verbindungen = [[0, 1], [0, 2], [0, 5], [1, 6], [2, 3], [3, 8], [4, 7], [7, 0], [5, 4], [6, 8], [0, 9]];
+  const t0 = performance.now();
+  let laeuftNoch = true;
+
+  function drehen([x, y, z], w) {
+    const x1 = x * Math.cos(w) + z * Math.sin(w), z1 = -x * Math.sin(w) + z * Math.cos(w);
+    const k = 0.35, y2 = y * Math.cos(k) - z1 * Math.sin(k), z2 = y * Math.sin(k) + z1 * Math.cos(k);
+    return [cx + x1 * R, cy - y2 * R, z2];
+  }
+  function bogenPunkt(a, b, t) {
+    const p = a.map((v, i) => v * (1 - t) + b[i] * t);
+    const laenge = Math.hypot(...p) || 1, hoehe = 1 + 0.28 * Math.sin(Math.PI * t);
+    return p.map(v => v / laenge * hoehe);
+  }
+  function bild(jetzt) {
+    if (!laeuftNoch) return;
+    const zeit = (jetzt - t0) / 1000, w = zeit * 0.45;
+    ctx.clearRect(0, 0, groesse, groesse);
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.strokeStyle = akzent; ctx.globalAlpha = 0.25; ctx.lineWidth = 1; ctx.stroke();
+    for (const p of punkte) {
+      const [x, y, z] = drehen(p, w);
+      if (z < -0.15) continue;
+      ctx.globalAlpha = 0.15 + 0.55 * Math.max(0, z);
+      ctx.fillStyle = grau;
+      ctx.fillRect(x - 0.9, y - 0.9, 1.8, 1.8);
+    }
+    verbindungen.forEach(([a, b], i) => {
+      const start = i * 0.28; // Bögen erscheinen nacheinander
+      if (zeit < start) return;
+      const sichtbar = Math.min(1, (zeit - start) / 0.6);
+      ctx.beginPath(); ctx.strokeStyle = akzent; ctx.lineWidth = 1.4;
+      let offen = false;
+      for (let s = 0; s <= 40 * sichtbar; s++) {
+        const [x, y, z] = drehen(bogenPunkt(orte[a], orte[b], s / 40), w);
+        if (z < 0) { offen = false; continue; }
+        ctx.globalAlpha = 0.35 + 0.5 * z;
+        offen ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        offen = true;
+      }
+      ctx.stroke();
+      const t = ((zeit - start) * (0.7 + (i % 3) * 0.2)) % 1; // Datenpaket
+      const [px, py, pz] = drehen(bogenPunkt(orte[a], orte[b], t), w);
+      if (pz > 0) { ctx.globalAlpha = 1; ctx.fillStyle = akzent; ctx.beginPath(); ctx.arc(px, py, 2.6, 0, Math.PI * 2); ctx.fill(); }
+    });
+    orte.forEach((o, i) => {
+      const [x, y, z] = drehen(o, w);
+      if (z < 0) return;
+      const puls = 2.5 + 1.5 * Math.sin(zeit * 4 + i);
+      ctx.globalAlpha = 0.25; ctx.fillStyle = akzent; ctx.beginPath(); ctx.arc(x, y, puls + 3, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(x, y, 2.8, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(bild);
+  }
+  requestAnimationFrame(bild);
+  return () => { laeuftNoch = false; };
+}
+
+async function sucheAbspielen(blase, eintrag) {
+  const stopp = globusStarten(blase.querySelector(".globus"));
+  const log = blase.querySelector(".suche-log");
+  const balken = blase.querySelector(".suche-balken i");
+  const zDaten = blase.querySelector(".z-daten"), zKnoten = blase.querySelector(".z-knoten"), zMs = blase.querySelector(".z-ms");
+  // 6 Protokollzeilen: die ersten zwei fest, dann zufällige, dann der Abschluss
+  const mitte = PROTOKOLL.slice(2).sort(() => Math.random() - 0.5).slice(0, 4);
+  const zeilen = [...PROTOKOLL.slice(0, 2), ...mitte,
+    eintrag ? `Treffer: Archivakte „${eintrag.id}“` : "Kein gesicherter Eintrag gefunden"];
+  const start = performance.now();
+  let daten = 0;
+  const zaehler = setInterval(() => {
+    daten += Math.floor(40000 + Math.random() * 90000);
+    zDaten.textContent = daten.toLocaleString("de-DE");
+    zMs.textContent = Math.round(performance.now() - start);
+  }, 60);
+  for (let i = 0; i < zeilen.length; i++) {
+    const li = document.createElement("li");
+    li.innerHTML = `<time>${uhrzeit()}</time> ${esc(zeilen[i])}`;
+    if (i === zeilen.length - 1) li.className = "letzte";
+    log.appendChild(li);
+    while (log.children.length > 5) log.firstElementChild.remove();
+    zKnoten.textContent = Math.min(Object.keys(ORTE).length, 2 + i * 2);
+    balken.style.width = Math.round((i + 1) / zeilen.length * 100) + "%";
+    await warten(i === zeilen.length - 1 ? 700 : 480 + Math.random() * 260);
+  }
+  clearInterval(zaehler);
+  stopp();
+}
+
+// ------------------------------------------------------------------ Fragen
+
+async function fragen(text, festeId) {
+  text = text.trim();
+  if (!text || laeuft) return;
+  laeuft = true;
+  sendenEl.disabled = true;
+  frageEl.value = "";
+  groesseAnpassen();
+  leerlaufNeustarten();
+
+  const frageEl2 = nachrichtAnhaengen("frage", esc(text));
+  nachUnten(frageEl2);
+
+  let eintrag = festeId ? nachId[festeId] : null;
+  let alternativen = [];
+  if (!eintrag) {
+    const treffer = suche.suchen(text);
+    if (treffer.length && treffer[0].sicher) {
+      eintrag = treffer[0].eintrag;
+      alternativen = treffer.slice(1, 3)
+        .filter(t => t.sicher && t.punkte >= treffer[0].punkte * 0.8 && t.eintrag.id !== zuletzt)
+        .map(t => t.eintrag.id);
+    } else {
+      alternativen = treffer.slice(0, 3).filter(t => t.abdeckung >= 0.3 && t.punkte >= MINDESTPUNKTE).map(t => t.eintrag.id);
+    }
+  }
+
+  const antwortEl = nachrichtAnhaengen("antwort", sucheHtml());
+  const blase = antwortEl.querySelector(".blase");
+  roboter.className = "roboter sucht";
+  if (RUHIG) await warten(200);
+  else await sucheAbspielen(blase, eintrag);
+  roboter.className = "roboter tippt";
+
+  if (!eintrag) {
+    const weiter = alternativen.length ? alternativen : ["zeitleiste", "arbeit-2050", "aerzte-2050", "alltag-tag"];
+    blase.innerHTML = markdown(AUSWEICHEN[ausweichZaehler++ % AUSWEICHEN.length]) + knoepfe(weiter, "");
+  } else {
+    zuletzt = eintrag.id;
+    const fertig = antwortHtml(eintrag.antwort, eintrag.stand) +
+      knoepfe(alternativen, "Passt vielleicht auch:") +
+      knoepfe(eintrag.weiter.filter(id => !alternativen.includes(id)), "Weiterfragen:");
+    if (RUHIG) {
+      blase.innerHTML = fertig;
+    } else {
+      // Text erscheint nach und nach, wie bei einer KI
+      const roh = eintrag.antwort;
+      const schritte = 60;
+      for (let i = 1; i <= schritte; i++) {
+        const teil = roh.slice(0, Math.round(roh.length * i / schritte)).replace(/\[Q\d*$/, "");
+        blase.innerHTML = antwortHtml(teil).replace(/<div class="quellen">[\s\S]*$/, "");
+        await warten(30);
+      }
+      blase.innerHTML = fertig;
+    }
+  }
+  roboter.className = "roboter";
+  laeuft = false;
+  sendenEl.disabled = false;
+  leerlaufNeustarten();
+}
+
+function neuesGespraech() {
+  if (laeuft) return;
+  verlaufEl.querySelectorAll(".nachricht").forEach(n => n.remove());
+  startEl.hidden = false;
+  verlaufEl.scrollTop = 0;
+  frageEl.value = "";
+  zuletzt = null;
+  groesseAnpassen();
+}
+
+function leerlaufNeustarten() {
+  clearTimeout(leerlaufTimer);
+  leerlaufTimer = setTimeout(() => { if (!laeuft && startEl.hidden) neuesGespraech(); }, LEERLAUF_MS);
+}
+
+function groesseAnpassen() {
+  frageEl.style.height = "auto";
+  frageEl.style.height = Math.min(frageEl.scrollHeight, 160) + "px";
+}
+
+verlaufEl.addEventListener("click", e => {
+  const weiter = e.target.closest(".weiter-frage");
+  if (weiter) return fragen(weiter.textContent, weiter.dataset.id);
+  const vorschlag = e.target.closest(".vorschlag");
+  if (vorschlag) return fragen(vorschlag.textContent);
+  const marke = e.target.closest("a.marke-q");
+  if (!marke) return;
+  e.preventDefault();
+  const li = marke.closest(".blase").querySelector(`.quellen li[data-n="${marke.dataset.n}"]`);
+  if (!li) return;
+  li.scrollIntoView({ block: "nearest" });
+  li.classList.add("hervor");
+  setTimeout(() => li.classList.remove("hervor"), 1600);
+});
+
+formular.addEventListener("submit", e => { e.preventDefault(); fragen(frageEl.value); });
+frageEl.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); fragen(frageEl.value); }
+});
+frageEl.addEventListener("input", () => { groesseAnpassen(); leerlaufNeustarten(); });
+document.getElementById("neu").addEventListener("click", neuesGespraech);
+
+// Vollbild-Knopf, wo der Browser es erlaubt (z. B. Chrome/Edge am Schul-PC)
+const vollbildKnopf = document.getElementById("vollbild");
+if (document.documentElement.requestFullscreen) {
+  vollbildKnopf.hidden = false;
+  vollbildKnopf.addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen().catch(() => {});
+  });
+}
+
+</script>
+</body>
+</html>

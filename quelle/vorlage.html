@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="KI aus 2050">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131518" media="(prefers-color-scheme: dark)">
+<title>KI aus 2050</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%2324477a'/%3E%3Ccircle cx='256' cy='196' r='62' fill='none' stroke='%23fff' stroke-width='28'/%3E%3Cpath d='M136 392c18-62 66-98 120-98s102 36 120 98' fill='none' stroke='%23fff' stroke-width='28' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+/*STYLE*/
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="kopf">
+    <div class="titel">
+      <span class="marke" aria-hidden="true">2050</span>
+      <div>
+        <h1>KI und Menschenwürde</h1>
+        <p class="unterzeile">Fragen Sie eine KI aus dem Jahr 2050</p>
+      </div>
+    </div>
+    <div class="kopf-rechts">
+      <button class="knopf" id="vollbild" type="button" hidden>Vollbild</button>
+      <button class="knopf" id="neu" type="button">Neues Gespräch</button>
+    </div>
+  </header>
+
+  <main class="verlauf" id="verlauf" aria-live="polite">
+    <section class="start" id="start">
+      <div class="gedankenexperiment">
+        <strong>Ein Gedankenexperiment:</strong> Sie schreiben mit ELIA, einer KI aus dem Jahr 2050. Ihre Welt ist ausgedacht und bewusst zugespitzt, so könnte es kommen. Was heute wirklich Stand ist, steht klein unter jeder Antwort, mit Quellen.
+      </div>
+      <p class="einleitung">Projekt von Damian, Rafael, Samuel und Gregor. Fragen Sie ELIA, was Sie wollen, oder tippen Sie auf einen Vorschlag.</p>
+      <div class="themen">
+        <div class="thema">
+          <h2>Digitalisierung &amp; Arbeitswelt <span>Damian</span></h2>
+          <button type="button" class="vorschlag">Gibt es 2050 noch Arbeit für Menschen?</button>
+          <button type="button" class="vorschlag">Werden Beschäftigte von KI überwacht?</button>
+        </div>
+        <div class="thema">
+          <h2>Globale Wirtschaft <span>Rafael</span></h2>
+          <button type="button" class="vorschlag">Wer ist durch KI reicher geworden und wer ärmer?</button>
+          <button type="button" class="vorschlag">Hat die Welt sich auf gemeinsame KI-Regeln geeinigt?</button>
+        </div>
+        <div class="thema">
+          <h2>Medizin &amp; Lebensschutz <span>Samuel</span></h2>
+          <button type="button" class="vorschlag">Wird man 2050 noch von Ärztinnen und Ärzten behandelt?</button>
+          <button type="button" class="vorschlag">Entscheidet bei euch eine KI über Leben und Tod?</button>
+        </div>
+        <div class="thema">
+          <h2>Industrie- &amp; Entwicklungsländer <span>Gregor</span></h2>
+          <button type="button" class="vorschlag">Hat 2050 jeder Mensch Zugang zum Internet?</button>
+          <button type="button" class="vorschlag">Haben arme Länder durch KI aufgeholt?</button>
+        </div>
+      </div>
+      <button type="button" class="vorschlag breit">Wo liegen die Grenzen des Machbaren bei KI?</button>
+    </section>
+  </main>
+
+  <form class="eingabe" id="formular" autocomplete="off">
+    <div class="roboter" id="roboter" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="56" height="56">
+        <line x1="32" y1="6" x2="32" y2="13" class="r-linie"/>
+        <circle cx="32" cy="5" r="3" class="r-lampe"/>
+        <rect x="16" y="13" width="32" height="22" rx="7" class="r-kopf"/>
+        <g class="r-augen"><circle cx="25" cy="24" r="3.2"/><circle cx="39" cy="24" r="3.2"/></g>
+        <rect x="20" y="37" width="24" height="12" rx="4" class="r-kopf"/>
+        <rect x="8" y="52" width="48" height="7" rx="2" class="r-tastatur"/>
+        <line x1="20" y1="41" x2="14" y2="52" class="r-arm r-arm-l"/>
+        <line x1="44" y1="41" x2="50" y2="52" class="r-arm r-arm-r"/>
+      </svg>
+    </div>
+    <textarea id="frage" rows="1" placeholder="Ihre Frage an die KI aus 2050 …" aria-label="Ihre Frage" enterkeyhint="send" maxlength="500"></textarea>
+    <button type="submit" id="senden" aria-label="Frage senden">
+      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </form>
+  <p class="hinweis">Die Welt von 2050 ist erfunden. Belegte Fakten stehen unter „Stand 2026“.</p>
+</div>
+<script>
+/*DATEN*/
+/*SUCHE*/
+/*APP*/
+</script>
+</body>
+</html>
